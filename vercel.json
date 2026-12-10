@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci --prefix frontend",
+  "buildCommand": "npm run build --prefix frontend",
+  "outputDirectory": "frontend/dist",
+  "fluid": true,
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 60,
+      "includeFiles": "{backend/**,original_ml/**}",
+      "excludeFiles": "{frontend/**,docs/**,scripts/**,backend/tests/**,**/__pycache__/**,**/*.pyc}"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/v1/:route*", "destination": "/api/index?__pilot_path=/api/v1/:route*" },
+    { "source": "/docs", "destination": "/api/index?__pilot_path=/docs" },
+    { "source": "/docs/oauth2-redirect", "destination": "/api/index?__pilot_path=/docs/oauth2-redirect" },
+    { "source": "/redoc", "destination": "/api/index?__pilot_path=/redoc" },
+    { "source": "/openapi.json", "destination": "/api/index?__pilot_path=/openapi.json" },
+    { "source": "/((?!api/|assets/|pilot-studio.webp).*)", "destination": "/index.html" }
+  ]
+}

@@ -1,5 +1,28 @@
 # Verification report
 
+## Vercel Hobby deployment
+
+The public Vercel function runs the original `rf-974b04dbcc49` artifact. A production request for the four-year-old sample Creta returned ₹9,30,180. The Tree SHAP baseline and contributions reconstructed that estimate within ₹0.01. The public vehicle catalogue preserved both query parameters, and the FastAPI OpenAPI document was reachable.
+
+| Measurement | Observed |
+| --- | --- |
+| Vercel CLI function package size | 82.83 MB |
+| Local Python RSS after forest and preprocessing load | 260.3 MiB |
+| Local peak RSS after first verified SHAP request | 415.9 MiB |
+| Local forest and preprocessing load | 1.96 s |
+| Local single-request inference, including preprocessing | 48.7 ms median, 76.5 ms p95 across 30 warm calls |
+| Production health first request following promotion | 3.25 s end to end |
+| Production end-to-end warm prediction | 405–835 ms across six requests |
+| Production first SHAP HTTP response | 1.31 s |
+
+Local measurements used the existing Windows Python 3.11.15 environment, scikit-learn 1.9.0 and SHAP 0.51.0 with one BLAS and OpenMP thread. The Vercel runtime uses Python 3.12. Windows process RSS is distinct from Vercel's runtime memory accounting. The timings describe this test session. The archived model has no verified held-out evaluation record, so the UI marks R², MAE and RMSE as unavailable.
+
+The production guest browser run passed 7 scenarios. It covered navigation, mobile layout, the real sample prediction, reconciled SHAP, a downloaded PDF with a valid file signature, comparison and recommendation results, market charts, deal analysis, calculators, invalid input, and retry after a simulated outage. The account scenario was skipped on the guest deployment.
+
+The local browser run passed all 8 scenarios, including registration, login, and persistence of saved vehicles, predictions and comparisons across sessions. The PostgreSQL backend suite passed 9 tests after applying revision `0002`; a database check confirmed row-level security on all 13 migration and application tables and no table access for the three Supabase API roles. The frontend passed 3 unit tests and the TypeScript/Vite build. Route splitting reduced the initial JavaScript entry from 203.46 kB to 174.85 kB gzip in the local builds.
+
+## Original local verification
+
 Local checks ran on Windows on 10 December 2026. The backend used CPython 3.11.15 in `.venv-price-pilot` with scikit-learn 1.9.0.
 
 | Check | Result |
@@ -20,5 +43,5 @@ The API checks cover account registration, login, logout, cross-origin protectio
 
 - The production build emits a chunk-size warning and removes malformed purity annotations from the Zod dependency. The market chart is loaded separately.
 - Starlette warns about the older TestClient transport and pandas warns when the regression reference executes the notebook's original dtype selection.
-- Docker Compose, the hosted GitHub Actions run, and Render/Vercel deployment were not executed. The native Windows PostgreSQL run verified the migration and account workflows.
+- This original run used native Windows PostgreSQL for the migration and account workflows.
 - The test fixtures exercise optional providers. Real depreciation, damage detection, and calibrated interval outputs require user-supplied models. The assistant also needs a configured language model endpoint and credentials.

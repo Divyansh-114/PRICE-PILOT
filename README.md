@@ -4,6 +4,12 @@ Intelligent Car Valuation, Market Analytics & AI-Powered Buying Assistance
 
 PRICE-PILOT estimates used-car prices in INR with the original Random Forest and its reconstructed notebook preprocessing. The workspace includes valuation reports, SHAP, deal analysis, comparisons, recommendations, market analytics and ownership tools.
 
+## Live demo
+
+[Open PRICE-PILOT](https://price-pilot-2.vercel.app/) or [run a sample valuation](https://price-pilot-2.vercel.app/app/predict). The React app and FastAPI backend share the Vercel Hobby deployment. [API documentation](https://price-pilot-2.vercel.app/docs) · [Health](https://price-pilot-2.vercel.app/api/v1/health) · [Provider status](https://price-pilot-2.vercel.app/api/v1/models/status)
+
+Guest predictions, explanations and reports are available on the live demo. Persistent accounts and saved research require a configured Supabase Free project. See [deployment](docs/DEPLOYMENT.md) for the migration and environment setup.
+
 ## Start on Windows
 
 From PowerShell in `D:\CAR_MODEL`, use the environment prepared for this project.
@@ -32,6 +38,8 @@ npm.cmd --prefix frontend run test:e2e
 ~~~
 
 Run Playwright with ports 5174 and 8014 free so it can create isolated test servers. It uses Microsoft Edge on Windows when available. On other systems, install Chromium with `npx playwright install chromium` from `frontend/`.
+
+For production browser tests, set `PILOT_E2E_URL` to the deployed origin. Set `PILOT_E2E_GUEST_ONLY=true` for a deployment with account storage disabled. The GitHub Actions workflow also supports running this suite against production manually.
 
 ## Project documentation
 

@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
+
+const guestOnly = process.env.PILOT_E2E_GUEST_ONLY === 'true'
 
 test('landing, dashboard, tool search and 404 are reachable', async ({page},info) => {
   await page.goto('/')
@@ -19,7 +22,7 @@ test('landing, dashboard, tool search and 404 are reachable', async ({page},info
   await expect(page.getByRole('heading',{name:'Page not found'})).toBeVisible()
 })
 
-test('a mobile user can navigate to an unavailable provider', async ({page},info) => {
+test('mobile navigation and tablet valuation layout fit the viewport', async ({page},info) => {
   await page.setViewportSize({width:390,height:844})
   await page.goto('/app')
   await page.getByRole('button',{name:'Open navigation'}).click()
@@ -28,6 +31,10 @@ test('a mobile user can navigate to an unavailable provider', async ({page},info
   await expect(page.getByRole('button',{name:'Generate forecast'})).toBeDisabled()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   await page.screenshot({path:info.outputPath('mobile.png')})
+  await page.setViewportSize({width:768,height:1024})
+  await page.goto('/app/predict')
+  await expect(page.getByRole('button',{name:'Run sample prediction'})).toBeVisible()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(768)
 })
 
 test('EMI handles zero interest and validation', async ({page}) => {
@@ -40,11 +47,14 @@ test('EMI handles zero interest and validation', async ({page}) => {
   await expect(page.getByRole('alert')).toContainText('Down payment cannot exceed')
 })
 
-test('a registered user values a car, saves it and downloads a PDF', async ({page}) => {
+test('registration, login and saved research survive a new browser session', async ({page, context}) => {
+  test.skip(guestOnly, 'Hosted account storage is disabled.')
+  const email = 'driver-'+randomUUID()+'@example.test'
+  const password = randomUUID()+'-QA'
   await page.goto('/register')
   await page.getByLabel('Name',{exact:true}).fill('QA Driver')
-  await page.getByLabel('Email',{exact:true}).fill('driver-'+randomUUID()+'@example.test')
-  await page.getByLabel('Password',{exact:true}).fill('local-test-password')
+  await page.getByLabel('Email',{exact:true}).fill(email)
+  await page.getByLabel('Password',{exact:true}).fill(password)
   await page.getByRole('button',{name:'Create account'}).click()
   await expect(page).toHaveURL(/\/app$/)
   await page.getByRole('button',{name:'Predict price',exact:true}).click()
@@ -56,8 +66,93 @@ test('a registered user values a car, saves it and downloads a PDF', async ({pag
   await expect(page.getByText('Vehicle saved.',{exact:true})).toBeVisible()
   const [download] = await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download PDF'}).click()])
   expect(download.suggestedFilename()).toBe('price-pilot-valuation.pdf')
+  await page.getByRole('link',{name:'Compare',exact:true}).click()
+  await page.getByRole('button',{name:'Add car',exact:true}).click()
+  await page.getByRole('button',{name:'Manual',exact:true}).click()
+  await page.getByLabel('Vehicle age (years)').fill('5')
+  await page.getByRole('button',{name:'Add specifications',exact:true}).click()
+  await page.getByRole('button',{name:'Compare cars',exact:true}).click()
+  await page.getByRole('button',{name:'Save comparison',exact:true}).click()
+  await expect(page.getByText('Comparison saved.',{exact:true})).toBeVisible()
+  if (process.env.PILOT_E2E_URL) {
+    const session = (await context.cookies()).find(cookie => cookie.name === 'pilot_session')
+    expect(session).toMatchObject({httpOnly:true,secure:true,sameSite:'Lax'})
+  }
+  await context.clearCookies()
+  await page.goto('/login')
+  await page.getByLabel('Email',{exact:true}).fill(email)
+  await page.getByLabel('Password',{exact:true}).fill(password)
+  await page.getByRole('button',{name:'Sign in',exact:true}).click()
+  await expect(page).toHaveURL(/\/app$/)
   await page.getByRole('link',{name:'Saved vehicles',exact:true}).click()
   await expect(page.getByRole('table')).toContainText('Creta')
+  await page.goto('/app/history')
+  await expect(page.getByRole('table')).toContainText('₹9,30,180')
+  await page.goto('/app/compare')
+  await expect(page.getByRole('heading',{name:'Saved comparisons'})).toBeVisible()
+})
+
+test('real guest valuation, SHAP, PDF and model status', async ({page,request}) => {
+  const health = await request.get('/api/v1/health')
+  expect(health.ok()).toBeTruthy()
+  expect(await health.json()).toMatchObject({ status:'ok',database:'available',price:'available' })
+  const status = await request.get('/api/v1/models/status')
+  expect(status.ok()).toBeTruthy()
+  expect(await status.json()).toMatchObject({
+    price: { state:'available' }, explanation: { state:'available' },
+    forecast: { state:'not_configured' }, damage: { state:'not_configured' },
+    interval: { state:'not_configured' }, chat: { state:'not_configured' },
+  })
+
+  await page.goto('/app/predict')
+  const predictionResponse = page.waitForResponse(response=>response.url().endsWith('/api/v1/predict'))
+  const explanationResponse = page.waitForResponse(response=>response.url().endsWith('/api/v1/explain'), {timeout:60_000})
+  await page.getByRole('button',{name:'Run sample prediction'}).click()
+  const prediction = await (await predictionResponse).json()
+  expect(prediction).toMatchObject({price:930180,id:null})
+  await expect(page.getByText('₹9,30,180',{exact:true})).toBeVisible()
+  const { explanation } = await (await explanationResponse).json()
+  expect(explanation.method).toBe('Tree SHAP')
+  expect(explanation.baseline + explanation.factors.reduce((sum:number,factor:{value:number})=>sum+factor.value,0)).toBeCloseTo(prediction.price, 1)
+  await expect(page.getByText(/Tree SHAP baseline/)).toBeVisible()
+  const [download] = await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download PDF'}).click()])
+  expect(download.suggestedFilename()).toBe('price-pilot-valuation.pdf')
+  const path = await download.path()
+  expect((await readFile(path!)).subarray(0,5).toString()).toBe('%PDF-')
+  await page.getByRole('button',{name:'Model details'}).click()
+  await expect(page.getByText(/Verified R², MAE, and RMSE are unavailable/)).toBeVisible()
+  const invalid = await request.post('/api/v1/predict',{data:{vehicle:{...prediction.vehicle,vehicle_age:-1}}})
+  expect(invalid.status()).toBe(422)
+  expect(await invalid.json()).toMatchObject({detail:'Check the submitted fields.'})
+})
+
+test('guest comparisons, recommendations, market charts, deal and ownership run', async ({page}) => {
+  await page.goto('/app/compare')
+  for (const model of ['Creta','Baleno']) {
+    await page.getByRole('button',{name:'Add car',exact:true}).click()
+    const filterResponse = page.waitForResponse(response=>response.url().includes('catalogue?q='+model))
+    await page.getByLabel('Search historical vehicles').fill(model)
+    const matches = await (await filterResponse).json()
+    expect(matches.length).toBeGreaterThan(0)
+    expect(matches.every((row:{label:string})=>row.label.includes(model))).toBeTruthy()
+    await page.getByRole('button',{name:new RegExp(model)}).first().click()
+  }
+  await page.getByRole('button',{name:'Compare cars',exact:true}).click()
+  await expect(page.getByRole('table')).toContainText('Creta')
+  await expect(page.getByRole('table')).toContainText('Baleno')
+  await expect(page.locator('.recharts-bar').first()).toBeVisible()
+  await page.goto('/app/recommendations')
+  await page.getByRole('button',{name:'Find matching cars'}).click()
+  await expect(page.getByRole('link',{name:'Value this specification'}).first()).toBeVisible()
+  await page.goto('/app/market')
+  await expect(page.locator('.recharts-pie').first()).toBeVisible()
+  await expect(page.getByRole('heading',{name:'Historical trends'})).toBeVisible()
+  await page.goto('/app/deal')
+  await page.getByRole('button',{name:'Analyze deal'}).click()
+  await expect(page.getByText('Classification thresholds')).toBeVisible()
+  await page.goto('/app/ownership')
+  await page.getByRole('button',{name:'Estimate ownership cost'}).click()
+  await expect(page.getByText('Total ownership cost')).toBeVisible()
 })
 
 test('API errors have a working retry action', async ({page}) => {

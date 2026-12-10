@@ -4,6 +4,7 @@ from pathlib import Path
 from sqlalchemy import JSON, DateTime, Float, ForeignKey, String, UniqueConstraint, create_engine, event
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
+from sqlalchemy.pool import NullPool
 
 
 def now():
@@ -106,14 +107,23 @@ class MarketMetadata(Base):
     details: Mapped[dict] = mapped_column(JSON)
 
 
-def make_database(url: str):
+def make_database(url: str, *, serverless: bool = False):
     if url.startswith("postgresql://"):
         url = url.replace("postgresql://", "postgresql+psycopg://", 1)
     parsed = make_url(url)
     sqlite = parsed.get_backend_name() == "sqlite"
     if sqlite and parsed.database and parsed.database != ":memory:":
         Path(parsed.database).parent.mkdir(parents=True, exist_ok=True)
-    engine = create_engine(url, pool_pre_ping=True, connect_args={"check_same_thread": False} if sqlite else {})
+    if sqlite:
+        engine = create_engine(parsed, connect_args={"check_same_thread": False})
+    elif serverless:
+        # Supavisor already pools transactions. psycopg's prepared statements
+        # can survive a transaction only when the same server connection is reused.
+        engine = create_engine(parsed, poolclass=NullPool, hide_parameters=True, connect_args={
+            "prepare_threshold": None, "connect_timeout": 5, "sslmode": "require",
+        })
+    else:
+        engine = create_engine(parsed, pool_pre_ping=True, hide_parameters=True)
     if sqlite:
         @event.listens_for(engine, "connect")
         def enable_foreign_keys(connection, record):

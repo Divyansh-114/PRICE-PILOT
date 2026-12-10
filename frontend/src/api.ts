@@ -5,20 +5,29 @@ export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message) }
 }
 export async function api<T>(path: string, method = 'GET', data?: unknown): Promise<T> {
-  const response = await fetch(prefix + path, {
-    method, credentials: 'include',
-    headers: data === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: data === undefined ? undefined : JSON.stringify(data),
-  })
+  let response: Response
+  try {
+    response = await fetch(prefix + path, {
+      method, credentials: 'include',
+      signal: AbortSignal.timeout(65_000),
+      headers: data === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: data === undefined ? undefined : JSON.stringify(data),
+    })
+  } catch (error) {
+    const timedOut = error instanceof DOMException && error.name === 'TimeoutError'
+    throw new ApiError(0, timedOut ? 'The service took too long to respond. Try again.' : 'Could not reach PRICE-PILOT. Check your connection and try again.')
+  }
   if (!response.ok) {
     const error = await response.json().catch(() => ({}))
     const field = error.fields?.[0]
-    const detail = field?.message || (typeof error.detail === 'string' ? error.detail : 'The request could not be completed.')
+    const fallback = response.status >= 500 ? 'The service is temporarily unavailable. Try again shortly.' : 'The request could not be completed.'
+    const detail = field?.message || (typeof error.detail === 'string' ? error.detail : fallback)
     throw new ApiError(response.status, detail)
   }
   if (response.status === 204) return undefined as T
   if (response.headers.get('content-type')?.includes('application/pdf')) return await response.blob() as T
-  return response.json()
+  if (response.headers.get('content-type')?.includes('application/json')) return response.json()
+  throw new ApiError(502, 'The service returned an unexpected response. Try again shortly.')
 }
 
 export const inr = (value: number) => new Intl.NumberFormat('en-IN', {
@@ -27,6 +36,7 @@ export const inr = (value: number) => new Intl.NumberFormat('en-IN', {
 export const number = (value: number) => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(value)
 export const date = (iso: string) => new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' }).format(new Date(iso))
 export const errorText = (error: unknown) => error instanceof Error ? error.message : 'The service is unavailable.'
+export const isRetryable = (error: unknown) => error instanceof ApiError && (error.status === 0 || error.status >= 500)
 
 export const vehicleSchema = z.object({
   model: z.string().trim().min(1, 'Choose a car model.'),

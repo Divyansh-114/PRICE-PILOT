@@ -30,11 +30,11 @@ export function Empty({title, message, action}:{title:string; message:string; ac
 }
 export function StatusPill({status}:{status?:Status}) {
   const labels = {available:'Available', not_configured:'Awaiting provider', loading:'Loading',error:'Unavailable'}
-  return <span className={'status '+(status?.state==='available'?'status-green':'status-muted')} title={status?.version || status?.message}><i/>{status ? labels[status.state] : 'Checking'}</span>
+  return <span role="status" className={'status '+(status?.state==='available'?'status-green':'status-muted')} title={status?.message || status?.version}><i aria-hidden="true"/>{status ? labels[status.state] : 'Checking'}</span>
 }
 export function Num({label,error,...input}: InputHTMLAttributes<HTMLInputElement> & {label:string;error?:string}) {
   const id=useId()
-  return <label className="field" htmlFor={id}><span>{label}</span><input id={id} type="number" step="any" {...input} aria-invalid={error ? true : undefined}/>{error&&<small role="alert">{error}</small>}</label>
+  return <label className="field" htmlFor={id}><span>{label}</span><input id={id} type="number" step="any" {...input} aria-invalid={error ? true : undefined} aria-describedby={error ? id+'-error' : input['aria-describedby']}/>{error&&<small id={id+'-error'} role="alert">{error}</small>}</label>
 }
 export function Pick({label,value,onChange,choices,optional,required,disabled}: {label:string;value:string|number;onChange:(value:string)=>void;choices:(string|number)[];optional?:string;required?:boolean;disabled?:boolean}) {
   const id=useId()

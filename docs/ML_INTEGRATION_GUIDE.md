@@ -2,6 +2,13 @@
 
 The backend calls independently configured providers. Keep model-specific preprocessing and the original artifacts in separate directories. The frontend consumes the existing API schemas and does not require changes when a provider follows its contract.
 
+### Train and export from Google Colab
+
+1. Train and evaluate each future provider in Colab. Keep the original price forest and its training CSV untouched. Save the training code and keep train, calibration and evaluation records independent where the model needs all three.
+2. Export the fitted model, its preprocessing artifacts and an input/output schema. Record the artifact version, training library versions, SHA-256 checksums and provenance. Include held-out predictions, summary metrics, and two or more reproducible input/output fixtures.
+3. Download the validated artifact bundle from Colab. Use the provider folder and environment variable below. Keep its loader lazy and validate its memory, package and request limits before enabling it on the production deployment. Run the existing provider contract tests with the supplied fixtures.
+4. Use an explicit unavailable state for missing assets or credentials. For Vercel, keep upload requests under the platform's 4.5 MB request limit, including multipart overhead.
+
 ## Artifact and adapter conventions
 
 1. Place a trusted and versioned bundle under a private path such as `ml_models/<module>/<version>/`. Each bundle should contain weights, ordered input metadata, preprocessing state, library constraints and a checksum manifest. Large or private files belong in a mounted volume or approved artifact store.

@@ -180,7 +180,7 @@ def dashboard(request: Request, db: DB):
 @router.get("/vehicles/options")
 def options(request: Request):
     price = request.app.state.original_price
-    if price.data is None:
+    if price.options_data is None:
         raise HTTPException(503, "Vehicle options are unavailable.")
     return price.options()
 

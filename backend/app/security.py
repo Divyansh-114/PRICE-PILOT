@@ -45,7 +45,7 @@ def set_session(db, response: Response, request: Request, user: User):
 
 
 def current_user(db, request: Request, required=True):
-    token = request.cookies.get(COOKIE, "")
+    token = "" if request.app.state.config.guest_only else request.cookies.get(COOKIE, "")
     user = None
     if token:
         user = db.scalar(select(User).join(Session).where(Session.token_hash == token_hash(token), Session.expires_at > now()))

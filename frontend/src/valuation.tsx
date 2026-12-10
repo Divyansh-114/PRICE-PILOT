@@ -4,7 +4,7 @@ import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowLeftRight, ArrowRight, BarChart3, Bookmark, Calculator, Camera, CarFront, Download, Gauge, Scale, Sparkles, TrendingDown } from 'lucide-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { api, date, inr, number, sample, specLabels, specValue, vehicleSchema, type DashboardData, type Explanation, type Market, type Options, type Valuation, type Vehicle } from './api'
+import { api, date, inr, isRetryable, number, sample, specLabels, specValue, vehicleSchema, type DashboardData, type Explanation, type Market, type Options, type Valuation, type Vehicle } from './api'
 import { Chart, DateTag, Empty, Failure, Loading, Num, Page, Panel, Pick, StatusPill, useMe, useOptions, useStatuses, useToast } from './ui'
 import { FeatureLink } from './layout'
 
@@ -63,9 +63,18 @@ export function Predict() {
   const state=location.state as {vehicle?:Vehicle}|null
   const mutation=usePredict()
   const status=useStatuses()
-  return <Page title="Predict car price" description="Enter the vehicle’s specifications to get an estimated selling price." action={<StatusPill status={status.data?.price}/>}>
-    <div className="predict-layout"><Panel title="Vehicle specifications" subtitle="Select a supported model and enter the details for this car.">{mutation.isError&&<Failure error={mutation.error}/>}<VehicleForm initial={state?.vehicle} asking pending={mutation.isPending} onSubmit={(vehicle,asking_price)=>mutation.mutate({vehicle,asking_price})}/></Panel>
-      <Panel className="predict-side"><div className="side-image"/><div className="side-copy"><span className="tool-icon"><Gauge size={22}/></span><h2>What goes into the estimate?</h2><p>The original Random Forest uses age, distance, model, fuel, transmission and other vehicle specifications from its training data.</p><Link className="text-button" to="/about">Read the methodology <ArrowRight size={16}/></Link></div></Panel></div>
+  const priceStatus = status.isError ? {state:'error' as const,message:'Could not check pricing API availability.'} : status.data?.price
+  const submitted = mutation.variables
+  return <Page title="Predict car price" description="Enter the vehicle’s specifications to get an estimated selling price." action={<StatusPill status={priceStatus}/>}>
+    <div className="predict-layout"><Panel title="Vehicle specifications" subtitle="Select a supported model and enter the details for this car.">
+      {status.isError&&<Failure error={status.error} retry={()=>status.refetch()}/>}
+      {mutation.isError&&<Failure error={mutation.error} retry={submitted&&isRetryable(mutation.error)?()=>mutation.mutate(submitted):undefined}/>}
+      <VehicleForm initial={state?.vehicle} asking pending={mutation.isPending} onSubmit={(vehicle,asking_price)=>mutation.mutate({vehicle,asking_price})}/>
+    </Panel><Panel className="predict-side"><div className="side-image"/><div className="side-copy">
+      <span className="tool-icon"><Gauge size={22}/></span><h2>Try a sample</h2><p>Run the trained model on a four-year-old Hyundai Creta with 52,000 km.</p>
+      <button className="button secondary" disabled={mutation.isPending} onClick={()=>mutation.mutate({vehicle:sample,asking_price:null})}><Sparkles size={16}/> Run sample prediction</button>
+      <Link className="text-button" to="/about">Read the methodology <ArrowRight size={16}/></Link>
+    </div></Panel></div>
   </Page>
 }
 export function Dashboard() {
@@ -119,7 +128,7 @@ export function ValuationPage() {
     <div className="report-grid"><Panel title="Valuation details"><div className="tab-row" aria-label="Valuation sections">{['Price breakdown','Specifications','Model details'].map(item=><button key={item} aria-pressed={item===tab} className={item===tab?'active':''} onClick={()=>setTab(item)}>{item}</button>)}</div>
       {tab==='Price breakdown'&&(explanation.isFetching?<Loading label="Calculating SHAP contributions…"/>:explanation.isError?<Failure error={explanation.error} retry={()=>explanation.refetch()}/>:reportFactor?<Factors explanation={reportFactor}/>:<Empty title="Explanation unavailable" message="There is no verified individual explanation for this valuation."/>)}
       {tab==='Specifications'&&<dl className="spec-list">{Object.entries(specLabels).map(([key,label])=><div key={key}><dt>{label}</dt><dd>{specValue(result.vehicle,key as keyof Vehicle)}</dd></div>)}</dl>}
-      {tab==='Model details'&&<dl className="spec-list"><div><dt>Model version</dt><dd>{result.model_version}</dd></div><div><dt>Method</dt><dd>Original Random Forest regression</dd></div><div><dt>Prediction date</dt><dd>{date(result.created_at)}</dd></div></dl>}
+      {tab==='Model details'&&<dl className="spec-list"><div><dt>Model version</dt><dd>{result.model_version}</dd></div><div><dt>Method</dt><dd>Original Random Forest regression</dd></div><div><dt>Independent evaluation</dt><dd>Verified R², MAE, and RMSE are unavailable for this artifact.</dd></div><div><dt>Prediction date</dt><dd>{date(result.created_at)}</dd></div></dl>}
     </Panel><Panel title="Fair deal assessment">{result.deal?<DealResult deal={result.deal}/>:<p className="quiet">Enter an asking price to assess this offer.</p>}<div className="row-actions"><Link className="button secondary" to="/app/deal" state={{estimate:result.price}}><Scale size={16}/> Analyze deal</Link><Link className="button secondary" to="/app/compare" state={{vehicle:result.vehicle}}><ArrowLeftRight size={16}/> Compare</Link></div></Panel></div>
   </Page>
 }

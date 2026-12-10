@@ -65,6 +65,7 @@ class PriceProvider:
         self.error = None
         self.explanation_error = None
         self.explanation_lock = Lock()
+        self.options_data = None
         self.loading = True
         self.monitor = BoundsMonitor()
 
@@ -74,6 +75,9 @@ class PriceProvider:
             if checksum(dataset) != DATA_HASH:
                 raise ValueError("Training dataset checksum mismatch")
             self.data = pd.read_csv(dataset)
+            self.options_data = self._vehicle_options()
+            self.spec_limits = self.data[list(SPECS)].agg(["min", "max"])
+            self.seat_counts = self.data["seats"].unique()
             original = self.data.drop(columns=["car_name", "brand", "selling_price"]).copy()
             self.encoder = LabelEncoder()
             original["model"] = self.encoder.fit_transform(original["model"])
@@ -105,6 +109,9 @@ class PriceProvider:
         return {"state": state, "version": self.version, "message": self.error, "checksum": MODEL_HASH}
 
     def options(self):
+        return self.options_data
+
+    def _vehicle_options(self):
         data = self.data
         labels = data[["model", "brand"]].drop_duplicates().groupby("model")["brand"].agg(
             lambda names: " / ".join(sorted(names))
@@ -131,12 +138,12 @@ class PriceProvider:
         for category, allowed in zip(CATEGORIES, self.preprocessor.named_transformers_["OneHotEncoder"].categories_):
             if not frame[category].isin(allowed).all():
                 raise ValueError(f"Select a supported {LABELS[category].lower()}.")
-        limits = self.data[list(SPECS)].agg(["min", "max"])
+        limits = self.spec_limits
         outside = ((frame[list(SPECS)] < limits.loc["min"]) | (frame[list(SPECS)] > limits.loc["max"])).any(axis=1)
         if outside.any():
             self.monitor.observe(out_of_range=int(outside.sum()))
             raise ValueError("One or more specifications are outside the dataset's observed range.")
-        if not frame["seats"].isin(self.data["seats"].unique()).all():
+        if not frame["seats"].isin(self.seat_counts).all():
             raise ValueError("Select a supported number of seats.")
         return self.preprocessor.transform(frame)
 

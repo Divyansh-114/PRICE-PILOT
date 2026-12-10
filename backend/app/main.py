@@ -7,6 +7,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
 
 from .api import router
 from .config import ROOT, Settings, settings
@@ -51,7 +52,7 @@ def create_app(config: Settings | None = None):
     @asynccontextmanager
     async def lifespan(application: FastAPI):
         state = application.state
-        engine, state.sessions = make_database(config.database_url)
+        engine, state.sessions = make_database(config.database_url, serverless=config.serverless)
         try:
             if engine.dialect.name == "sqlite":
                 alembic = Config(str(ROOT / "backend" / "alembic.ini"))
@@ -72,11 +73,14 @@ def create_app(config: Settings | None = None):
             state.interval = provider(config.interval_adapter, config, Unavailable("Calibrated prediction interval is unavailable."))
             chat = OpenAICompatible(config) if all((config.llm_url, config.llm_key, config.llm_model)) else Unavailable("The AI assistant is unavailable until a language model provider is configured.")
             state.chat = provider(config.llm_adapter, config, chat)
-            with state.sessions() as db:
-                db.merge(ModelMetadata(key="price", details=state.price.status()))
-                if state.market.status()["state"] == "available":
-                    db.merge(MarketMetadata(key="primary", details=state.market.metadata()))
-                db.commit()
+            # Function workers start concurrently and can serve guests during a
+            # database outage. Migrations and metadata writes stay off their cold path.
+            if not config.serverless:
+                with state.sessions() as db:
+                    db.merge(ModelMetadata(key="price", details=state.price.status()))
+                    if state.market.status()["state"] == "available":
+                        db.merge(MarketMetadata(key="primary", details=state.market.metadata()))
+                    db.commit()
             yield
         finally:
             engine.dispose()
@@ -93,7 +97,11 @@ def create_app(config: Settings | None = None):
             origin = request.headers.get("origin")
             if (origin and origin not in config.origins) or request.headers.get("sec-fetch-site") == "cross-site" and not origin:
                 return JSONResponse({"detail": "Request origin is not allowed."}, 403)
-        response = await call_next(request)
+        if config.guest_only and (path == "/api/v1/auth" or path.startswith("/api/v1/auth/")):
+            signed_out = path == "/api/v1/auth/me" and request.method == "GET"
+            response = JSONResponse({"detail": "This deployment supports guest valuations."}, 401 if signed_out else 503)
+        else:
+            response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         if path.startswith("/api/v1/"):
@@ -104,6 +112,11 @@ def create_app(config: Settings | None = None):
     async def invalid_request(request, error):
         fields = [{"field": ".".join(map(str, item["loc"])), "message": item["msg"]} for item in error.errors()]
         return JSONResponse({"detail": "Check the submitted fields.", "fields": fields}, 422)
+
+    @application.exception_handler(OperationalError)
+    async def database_unavailable(request, error):
+        LOG.warning("Database operation failed: %s", type(error.orig).__name__)
+        return JSONResponse({"detail": "Account storage is temporarily unavailable. Try again shortly."}, 503)
 
     @application.exception_handler(Exception)
     async def unexpected_error(request, error):

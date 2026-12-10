@@ -1,4 +1,5 @@
 .venv-price-pilot/
+.vercel/
 .cache-price-pilot/
 .env
 .env.*
