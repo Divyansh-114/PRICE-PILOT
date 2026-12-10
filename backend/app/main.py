@@ -1,0 +1,120 @@
+from contextlib import asynccontextmanager
+import logging
+
+from alembic import command
+from alembic.config import Config
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from .api import router
+from .config import ROOT, Settings, settings
+from .database import MarketMetadata, ModelMetadata, make_database
+from .market import HistoricalMarket, RulesRecommender
+from .pricing import PriceProvider
+from .providers import OpenAICompatible, TreeExplanation, Unavailable, provider
+from .security import RateLimiter
+
+LOG = logging.getLogger(__name__)
+MAX_REQUEST_BYTES = 25 * 1024 * 1024
+
+
+class BodyLimit:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        bytes_read = 0
+
+        async def limited_receive():
+            nonlocal bytes_read
+            message = await receive()
+            bytes_read += len(message.get("body", b""))
+            if bytes_read > limit:
+                raise HTTPException(413, "Request exceeds the size limit.")
+            return message
+
+        limit = MAX_REQUEST_BYTES if scope["path"] == "/api/v1/damage/detect" else 128 * 1024
+        length = dict(scope["headers"]).get(b"content-length", b"0")
+        if length.isdigit() and int(length) > limit:
+            return await JSONResponse({"detail": "Request exceeds the size limit."}, 413)(scope, receive, send)
+        await self.app(scope, limited_receive, send)
+
+
+def create_app(config: Settings | None = None):
+    config = config or settings()
+    config.validate_runtime()
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI):
+        state = application.state
+        engine, state.sessions = make_database(config.database_url)
+        try:
+            if engine.dialect.name == "sqlite":
+                alembic = Config(str(ROOT / "backend" / "alembic.ini"))
+                with engine.begin() as connection:
+                    alembic.attributes["connection"] = connection
+                    command.upgrade(alembic, "head")
+            state.original_price = PriceProvider(config.assets_dir)
+            state.original_price.load()
+            state.price = provider(config.price_adapter, config, state.original_price)
+            default_explanation = TreeExplanation(state.original_price) if not config.price_adapter else Unavailable("An explanation provider is required for the configured price model.")
+            state.explanation = provider(config.explanation_adapter, config, default_explanation)
+            data = state.original_price.data
+            unavailable_data = Unavailable("The historical dataset is unavailable.", "error")
+            state.market = provider(config.market_adapter, config, HistoricalMarket(data, config.dataset_updated) if data is not None else unavailable_data)
+            state.recommendation = provider(config.recommendation_adapter, config, RulesRecommender(data) if data is not None else unavailable_data)
+            state.forecast = provider(config.forecast_adapter, config, Unavailable("Depreciation forecasting model is not integrated yet."))
+            state.damage = provider(config.damage_adapter, config, Unavailable("Damage detection model is not integrated yet."))
+            state.interval = provider(config.interval_adapter, config, Unavailable("Calibrated prediction interval is unavailable."))
+            chat = OpenAICompatible(config) if all((config.llm_url, config.llm_key, config.llm_model)) else Unavailable("The AI assistant is unavailable until a language model provider is configured.")
+            state.chat = provider(config.llm_adapter, config, chat)
+            with state.sessions() as db:
+                db.merge(ModelMetadata(key="price", details=state.price.status()))
+                if state.market.status()["state"] == "available":
+                    db.merge(MarketMetadata(key="primary", details=state.market.metadata()))
+                db.commit()
+            yield
+        finally:
+            engine.dispose()
+
+    application = FastAPI(title="PRICE-PILOT 2.0 API", version="2.0.0", lifespan=lifespan,
+                          max_body_size=MAX_REQUEST_BYTES)
+    application.state.config = config
+    application.state.limiter = RateLimiter()
+
+    @application.middleware("http")
+    async def policy(request: Request, call_next):
+        path = request.url.path
+        if request.method in {"POST", "PATCH", "PUT", "DELETE"}:
+            origin = request.headers.get("origin")
+            if (origin and origin not in config.origins) or request.headers.get("sec-fetch-site") == "cross-site" and not origin:
+                return JSONResponse({"detail": "Request origin is not allowed."}, 403)
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        if path.startswith("/api/v1/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @application.exception_handler(RequestValidationError)
+    async def invalid_request(request, error):
+        fields = [{"field": ".".join(map(str, item["loc"])), "message": item["msg"]} for item in error.errors()]
+        return JSONResponse({"detail": "Check the submitted fields.", "fields": fields}, 422)
+
+    @application.exception_handler(Exception)
+    async def unexpected_error(request, error):
+        LOG.error("Unhandled API error", exc_info=(type(error), error, error.__traceback__))
+        return JSONResponse({"detail": "A service error occurred. Try again shortly."}, 500)
+
+    application.add_middleware(BodyLimit)
+    application.add_middleware(CORSMiddleware, allow_origins=config.origins, allow_credentials=True,
+                               allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["Content-Type"])
+    application.include_router(router, prefix="/api/v1")
+    return application
+
+
+app = create_app()

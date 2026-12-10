@@ -1,0 +1,15 @@
+.git
+.venv-price-pilot
+.cache-price-pilot
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+runtime
+*.pkl
+*.csv
+*.ipynb
+original_ml
+.env
+.env.*
+legacy-backup
