@@ -16,6 +16,7 @@ export default defineConfig({
   testDir: './tests',
   testMatch: '**/*.e2e.test.ts',
   timeout: 75_000,
+  expect: { timeout: deployedUrl ? 15_000 : 5_000 },
   workers: 1,
   fullyParallel: false,
   use: { baseURL: deployedUrl || webOrigin, channel: !process.env.CI && existsSync(edge) ? 'msedge' : undefined,

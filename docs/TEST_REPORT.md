@@ -7,6 +7,8 @@ The public Vercel function runs the original `rf-974b04dbcc49` artifact. A produ
 | Measurement | Observed |
 | --- | --- |
 | Vercel CLI function package size | 82.83 MB |
+| Local installed dependency files, excluding Python bytecode caches | 393.8 MiB across 50 distributions |
+| Compressed forest and training CSV | 19.29 MiB and 1.30 MiB |
 | Local Python RSS after forest and preprocessing load | 260.3 MiB |
 | Local peak RSS after first verified SHAP request | 415.9 MiB |
 | Local forest and preprocessing load | 1.96 s |
@@ -17,7 +19,7 @@ The public Vercel function runs the original `rf-974b04dbcc49` artifact. A produ
 
 Local measurements used the existing Windows Python 3.11.15 environment, scikit-learn 1.9.0 and SHAP 0.51.0 with one BLAS and OpenMP thread. The Vercel runtime uses Python 3.12. Windows process RSS is distinct from Vercel's runtime memory accounting. The timings describe this test session. The archived model has no verified held-out evaluation record, so the UI marks R², MAE and RMSE as unavailable.
 
-The production guest browser run passed 7 scenarios. It covered navigation, mobile layout, the real sample prediction, reconciled SHAP, a downloaded PDF with a valid file signature, comparison and recommendation results, market charts, deal analysis, calculators, invalid input, and retry after a simulated outage. The account scenario was skipped on the guest deployment.
+The production guest browser run passed 7 scenarios. It covered navigation, desktop, tablet and mobile layouts, the real sample prediction, reconciled SHAP, a downloaded PDF with a valid file signature, comparison and recommendation results, market charts, deal analysis, calculators, invalid input, and retry after a simulated outage. The account scenario was skipped on the guest deployment. The GitHub Actions jobs for CI and public smoke tests also passed. [Workflow run](https://github.com/Divyansh-114/PRICE-PILOT/actions/runs/48630626874)
 
 The local browser run passed all 8 scenarios, including registration, login, and persistence of saved vehicles, predictions and comparisons across sessions. The PostgreSQL backend suite passed 9 tests after applying revision `0002`; a database check confirmed row-level security on all 13 migration and application tables and no table access for the three Supabase API roles. The frontend passed 3 unit tests and the TypeScript/Vite build. Route splitting reduced the initial JavaScript entry from 203.46 kB to 174.85 kB gzip in the local builds.
 
