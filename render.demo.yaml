@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: price-pilot-2-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: off
+    envVars:
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: PILOT_ENVIRONMENT
+        value: production
+      - key: PILOT_SECURE_COOKIES
+        value: "true"
+      - key: PILOT_ORIGINS
+        value: '["https://price-pilot-2.vercel.app"]'
+      - key: PILOT_DATABASE_URL
+        fromDatabase:
+          name: price-pilot-2-db
+          property: connectionString
+
+databases:
+  - name: price-pilot-2-db
+    databaseName: pricepilot
+    user: pricepilot_app
+    plan: free
+    region: oregon
+    ipAllowList: []
