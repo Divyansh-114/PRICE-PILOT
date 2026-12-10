@@ -9,7 +9,10 @@ runtime
 *.pkl
 *.csv
 *.ipynb
-original_ml
+original_ml/*
+!original_ml/README.md
+!original_ml/cardekho_imputated.csv
+!original_ml/random_forest_model.pkl.gz
 .env
 .env.*
 legacy-backup

@@ -14,7 +14,7 @@ From PowerShell in `D:\CAR_MODEL`, use the environment prepared for this project
 
 Open [PRICE-PILOT locally](http://127.0.0.1:5173) or the [dashboard](http://127.0.0.1:5173/app). FastAPI provides [Swagger UI](http://127.0.0.1:8000/docs) and [OpenAPI JSON](http://127.0.0.1:8000/openapi.json). Press Ctrl+C in the terminal to stop both local services.
 
-On a fresh checkout, copy the three verified original assets into `original_ml/`. Install Python 3.11 and Node.js 22 or newer, then run `.\scripts\Start-PricePilot.ps1 -Install`. Python dependencies go into `.venv-price-pilot`. Node dependencies go into `frontend/node_modules`.
+On a fresh checkout, install Python 3.11 and Node.js 22 or newer, then run `.\scripts\Start-PricePilot.ps1 -Install`. The clone includes the compressed trained model and its training CSV under `original_ml/`. The backend loads them automatically. Python dependencies go into `.venv-price-pilot`, and Node dependencies go into `frontend/node_modules`.
 
 Local startup defaults to SQLite in `runtime/`. Set a PostgreSQL connection string in the root `.env` to run the app against PostgreSQL. Docker Compose includes PostgreSQL and exposes the app at [port 8080](http://127.0.0.1:8080).
 
@@ -38,6 +38,7 @@ Run Playwright with ports 5174 and 8014 free so it can create isolated test serv
 - [Architecture and API](docs/ARCHITECTURE.md)
 - [Model integration guide](docs/ML_INTEGRATION_GUIDE.md)
 - [Model preservation and prediction parity](docs/MODEL_PRESERVATION.md)
+- [Training assets and dataset attribution](original_ml/README.md)
 - [Module availability](docs/MODULE_STATUS.md)
 - [Local and hosted deployment](docs/DEPLOYMENT.md)
 - [Verification report](docs/TEST_REPORT.md)

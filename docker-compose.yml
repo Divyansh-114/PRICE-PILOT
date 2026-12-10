@@ -19,8 +19,6 @@ services:
     environment:
       PILOT_DATABASE_URL: postgresql+psycopg://pilot:${PILOT_POSTGRES_PASSWORD:-pilot-local-only}@database:5432/pilot
       PILOT_ORIGINS: '["http://localhost:8080","http://127.0.0.1:8080"]'
-    volumes:
-      - ./original_ml:/srv/price-pilot/original_ml:ro
     depends_on:
       database:
         condition: service_healthy

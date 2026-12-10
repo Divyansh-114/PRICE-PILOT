@@ -2,7 +2,7 @@
 
 ## Repository audit
 
-The initial local checkout contained one README at commit `e4cc184`. Its contents are backed up in the local `legacy-backup/` directory. The originally supplied notebook, data and weights are byte-for-byte at both their original paths and under `original_ml/`. Their SHA-256 digests are in `original_ml/SHA256SUMS`.
+The initial local checkout contained one README at commit `e4cc184`. Its contents are backed up in the local `legacy-backup/` directory. The supplied training CSV ships byte-for-byte in `original_ml/`. The published gzip archive decompresses to the exact original model pickle. The owner’s local backup also includes the raw pickle and training notebook. Their SHA-256 digests are in `original_ml/SHA256SUMS`.
 
 The notebook metadata records CPython 3.11.15. The pickle identifies scikit-learn 1.9.0 and a 100-tree RandomForestRegressor. The dedicated Windows environment uses those versions. The app verifies the original forest and CSV SHA-256 values before loading the pickle, and checks the feature count after loading. See [scikit-learn model persistence](https://scikit-learn.org/stable/model_persistence.html).
 

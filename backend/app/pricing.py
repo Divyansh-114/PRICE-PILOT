@@ -1,3 +1,4 @@
+import gzip
 import hashlib
 import logging
 import math
@@ -16,6 +17,7 @@ from .schemas import Vehicle
 LOG = logging.getLogger(__name__)
 DATA_FILE = "cardekho_imputated.csv"
 MODEL_FILE = "random_forest_model.pkl"
+PACKAGED_MODEL_FILE = MODEL_FILE + ".gz"
 DATA_HASH = "72481e7f9dbe00166742504d68fa5be466a0f271271c536316e1bf1af96a38b0"
 MODEL_HASH = "974b04dbcc4990d8edc55cd49717ffe708d5b44540327ae21c7558208c4b9105"
 MODEL_VERSION = f"rf-{MODEL_HASH[:12]}"
@@ -80,10 +82,15 @@ class PriceProvider:
                 ("OneHotEncoder", OneHotEncoder(drop="first"), list(CATEGORIES)),
                 ("StandardScaler", StandardScaler(), self.numeric),
             ], remainder="passthrough").fit(original)
+            if sklearn.__version__ != "1.9.0":
+                raise ValueError("Forest artifact requires scikit-learn 1.9.0")
+            package = self.directory / PACKAGED_MODEL_FILE
             weights = self.directory / MODEL_FILE
-            if checksum(weights) != MODEL_HASH or sklearn.__version__ != "1.9.0":
-                raise ValueError("Forest artifact checksum or scikit-learn version mismatch")
-            model = joblib.load(weights)
+            with (gzip.open(package, "rb") if package.is_file() else weights.open("rb")) as artifact:
+                if hashlib.file_digest(artifact, "sha256").hexdigest() != MODEL_HASH:
+                    raise ValueError("Forest artifact checksum mismatch")
+                artifact.seek(0)
+                model = joblib.load(artifact)
             if model.n_features_in_ != len(self.preprocessor.get_feature_names_out()):
                 raise ValueError("Forest and notebook preprocessing shapes differ")
             self.model = model

@@ -7,6 +7,7 @@ RUN pip install --no-cache-dir -r /tmp/requirements.txt \
  && mkdir -p /srv/price-pilot/original_ml /srv/price-pilot/runtime \
  && chown -R pilot:pilot /srv/price-pilot
 COPY backend ./backend
+COPY original_ml/README.md original_ml/cardekho_imputated.csv original_ml/random_forest_model.pkl.gz ./original_ml/
 ENV PYTHONPATH=/srv/price-pilot/backend
 USER pilot
 EXPOSE 8000

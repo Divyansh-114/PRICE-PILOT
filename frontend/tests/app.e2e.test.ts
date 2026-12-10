@@ -1,8 +1,5 @@
-import { existsSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
-
-const haveModel=existsSync('../original_ml/random_forest_model.pkl')&&existsSync('../original_ml/cardekho_imputated.csv')
 
 test('landing, dashboard, tool search and 404 are reachable', async ({page},info) => {
   await page.goto('/')
@@ -11,12 +8,10 @@ test('landing, dashboard, tool search and 404 are reachable', async ({page},info
   await page.getByRole('link',{name:'Dashboard',exact:true}).click()
   await expect(page.getByRole('heading',{name:'Dashboard',exact:true})).toBeVisible()
   await expect(page.getByRole('heading',{name:'Your activity'})).toBeVisible()
-  if(haveModel) {
-    await expect(page.getByText('15,411 historical records')).toBeVisible()
-    await expect(page.getByRole('combobox',{name:'Car model'})).toBeVisible()
-    await expect(page.locator('.recharts-line').first()).toBeVisible()
-    await page.screenshot({path:info.outputPath('dashboard.png')})
-  }
+  await expect(page.getByText('15,411 historical records')).toBeVisible()
+  await expect(page.getByRole('combobox',{name:'Car model'})).toBeVisible()
+  await expect(page.locator('.recharts-line').first()).toBeVisible()
+  await page.screenshot({path:info.outputPath('dashboard.png')})
   await page.getByRole('searchbox',{name:'Search tools'}).fill('EMI')
   await page.getByRole('searchbox',{name:'Search tools'}).press('Enter')
   await expect(page.getByRole('heading',{name:'EMI calculator',exact:true})).toBeVisible()
@@ -46,7 +41,6 @@ test('EMI handles zero interest and validation', async ({page}) => {
 })
 
 test('a registered user values a car, saves it and downloads a PDF', async ({page}) => {
-  test.skip(!haveModel,'Private original model and dataset are required')
   await page.goto('/register')
   await page.getByLabel('Name',{exact:true}).fill('QA Driver')
   await page.getByLabel('Email',{exact:true}).fill('driver-'+randomUUID()+'@example.test')
@@ -71,11 +65,9 @@ test('API errors have a working retry action', async ({page}) => {
   await page.goto('/app/predict')
   await expect(page.getByRole('alert')).toContainText('Vehicle options are temporarily unavailable.')
   await expect(page.getByRole('button',{name:'Retry'})).toBeEnabled()
-  if(haveModel) {
-    await page.unroute('**/api/v1/vehicles/options')
-    await page.getByRole('button',{name:'Retry'}).click()
-    await expect(page.getByRole('combobox',{name:'Car model'})).toBeVisible()
-  }
+  await page.unroute('**/api/v1/vehicles/options')
+  await page.getByRole('button',{name:'Retry'}).click()
+  await expect(page.getByRole('combobox',{name:'Car model'})).toBeVisible()
 })
 
 test('each primary route resolves to its own page', async ({page}) => {

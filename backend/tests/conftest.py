@@ -32,8 +32,6 @@ def client(shared_client):
 
 @pytest.fixture
 def real_price(client):
-    if not (BASE / "original_ml" / "random_forest_model.pkl").exists():
-        pytest.skip("Private original ML artifacts are not present.")
     provider = client.app.state.price
-    assert provider.model is not None
+    assert provider.model is not None, provider.status()
     return provider
