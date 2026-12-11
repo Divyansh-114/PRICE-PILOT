@@ -8,6 +8,10 @@ on:
         description: Skip account flows on a guest-only production deployment
         type: boolean
         default: false
+      live_providers:
+        description: Exercise the public depreciation scenario and hosted buying assistant
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -67,3 +71,4 @@ jobs:
         env:
           PILOT_E2E_URL: https://price-pilot-2.vercel.app
           PILOT_E2E_GUEST_ONLY: ${{ inputs.guest_only }}
+          PILOT_E2E_LIVE_PROVIDERS: ${{ inputs.live_providers }}

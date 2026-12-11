@@ -1,5 +1,11 @@
 # Verification report
 
+## Original forest evaluation provenance
+
+The archived notebook saves its forest in a separate fit from the one that produced the displayed test scores. Its categorical encoders and scaler were fitted before the random split. Reconstructing the documented split on the preserved CSV gives 12,328 training rows and 3,083 test rows. Of those test rows, 420 have the same ten application input fields as at least one training row. Those matches cannot establish vehicle identity because the archive has no stable vehicle IDs. The historical notebook also used the original CSV row index, whereas the live predictor sets that input to zero for a user-entered car.
+
+The archive has no dated, independent evaluation suitable for reporting deployed-model R², MAE or RMSE. The CarDekho listing repackages reviewed during this release do not establish separation from the training material or verified completed-sale prices. The 7,253-row Used Cars Price Prediction candidate does not document final-sale provenance and the required seller and sale-date fields were unavailable for validation. The public UI keeps metrics and calibrated intervals unavailable. The Colab workflow computes both on new authorized sales, using the exact deployed preprocessing and recording input and model hashes. [CarDekho data source](https://www.kaggle.com/datasets/nehalbirla/vehicle-dataset-from-cardekho) · [Used Cars Price Prediction candidate](https://www.kaggle.com/datasets/nitishjolly/used-car-price-prediction) · [Colab calibration and evaluation](https://colab.research.google.com/github/Divyansh-114/PRICE-PILOT/blob/main/notebooks/price_interval_calibration.ipynb)
+
 ## Vercel Hobby deployment
 
 The public Vercel function runs the original `rf-974b04dbcc49` artifact. A production request for the four-year-old sample Creta returned ₹9,30,180. The Tree SHAP baseline and contributions reconstructed that estimate within ₹0.01. The public vehicle catalogue preserved both query parameters, and the FastAPI OpenAPI document was reachable.

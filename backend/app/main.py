@@ -74,8 +74,8 @@ def create_app(config: Settings | None = None):
                 AgeMileageScenario(state.original_price) if config.forecast_adapter == "age-mileage"
                 else provider(config.forecast_adapter, config, Unavailable("Depreciation forecasting model is not integrated yet."))
             )
-            state.damage = provider(config.damage_adapter, config, Unavailable("Damage detection model is not integrated yet."))
-            state.interval = provider(config.interval_adapter, config, Unavailable("Calibrated prediction interval is unavailable."))
+            state.damage = provider(config.damage_adapter, config, Unavailable("Damage detection needs a licensed and validated detector bundle."))
+            state.interval = provider(config.interval_adapter, config, Unavailable("Calibrated intervals need independent completed-sale data and a validated calibration artifact."))
             chat = Unavailable("The AI assistant is unavailable until a language model provider is configured.")
             if all((config.llm_url, config.llm_key, config.llm_model)):
                 if config.llm_url.rstrip("/") == GEMMA_API_URL:

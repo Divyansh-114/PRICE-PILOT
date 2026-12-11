@@ -8,7 +8,7 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 60,
-      "includeFiles": "{backend/**,original_ml/**}",
+      "includeFiles": "{backend/**,original_ml/**,ml_models/damage/model.onnx,ml_models/damage/manifest.json,ml_models/uncertainty/calibration.json}",
       "excludeFiles": "{frontend/**,docs/**,scripts/**,backend/tests/**,**/__pycache__/**,**/*.pyc}"
     }
   },

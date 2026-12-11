@@ -48,7 +48,7 @@ test('EMI handles zero interest and validation', async ({page}) => {
   await expect(page.getByRole('alert')).toContainText('Down payment cannot exceed')
 })
 
-test('registration, login and saved research survive a new browser session', async ({page, context}) => {
+test('registration, logout, login and saved research survive a new session', async ({page, context}) => {
   test.skip(guestOnly, 'Hosted account storage is disabled.')
   const email = 'driver-'+randomUUID()+'@example.test'
   const password = randomUUID()+'-QA'
@@ -79,7 +79,15 @@ test('registration, login and saved research survive a new browser session', asy
     const session = (await context.cookies()).find(cookie => cookie.name === 'pilot_session')
     expect(session).toMatchObject({httpOnly:true,secure:true,sameSite:'Lax'})
   }
-  await context.clearCookies()
+  await page.getByRole('button',{name:'Account menu',exact:true}).click()
+  const [logout] = await Promise.all([
+    page.waitForResponse(response=>response.url().endsWith('/api/v1/auth/logout')&&response.request().method()==='POST'),
+    page.getByRole('button',{name:'Sign out',exact:true}).click(),
+  ])
+  expect(logout.status()).toBe(204)
+  await expect(page).toHaveURL(/\/$/)
+  expect((await context.cookies()).find(cookie=>cookie.name==='pilot_session')).toBeUndefined()
+  expect((await context.request.get('/api/v1/auth/me')).status()).toBe(401)
   await page.goto('/login')
   await page.getByLabel('Email',{exact:true}).fill(email)
   await page.getByLabel('Password',{exact:true}).fill(password)
@@ -169,8 +177,9 @@ test('the deployed age and mileage scenario shows a chart and yearly results', a
   await expect(page.locator('.recharts-line').first()).toBeVisible()
 })
 
-test('the deployed buying assistant returns a verified loan calculation', async ({page}) => {
+test('the deployed buying assistant gives guidance and runs a verified loan calculation', async ({page}) => {
   test.skip(!liveProviders||guestOnly, 'Run against a deployment with signed-in hosted chat enabled.')
+  test.setTimeout(120_000)
   await page.goto('/register')
   await page.getByLabel('Name',{exact:true}).fill('QA Driver')
   await page.getByLabel('Email',{exact:true}).fill('assistant-'+randomUUID()+'@example.test')
@@ -178,13 +187,23 @@ test('the deployed buying assistant returns a verified loan calculation', async 
   await page.getByRole('button',{name:'Create account'}).click()
   await expect(page).toHaveURL(/\/app$/)
   await page.goto('/app/assistant')
-  await page.getByRole('textbox',{name:'Ask about a vehicle'}).fill('Calculate the EMI for a car costing 660000 INR, a down payment of 60000 INR, 0% annual interest, for 60 months.')
-  const response=page.waitForResponse(reply=>reply.url().endsWith('/api/v1/chat')&&reply.request().method()==='POST')
-  await page.getByRole('button',{name:'Send message'}).click()
-  const reply=await response
-  expect(reply.ok(),await reply.text()).toBeTruthy()
-  expect(await reply.json()).toMatchObject({
+  const ask = async (prompt:string) => {
+    await page.getByRole('textbox',{name:'Ask about a vehicle'}).fill(prompt)
+    const [reply] = await Promise.all([
+      page.waitForResponse(response=>response.url().endsWith('/api/v1/chat')&&response.request().method()==='POST', {timeout:65_000}),
+      page.getByRole('button',{name:'Send message'}).click(),
+    ])
+    expect(reply.ok(),await reply.text()).toBeTruthy()
+    return await reply.json()
+  }
+  const guidance = await ask('What should I check before buying a used car? Give one brief qualitative sentence about service history. Use no digits and no tools.')
+  expect(guidance).toMatchObject({ model_version:'gemma-4-31b-it',results:[] })
+  expect(guidance.message).toMatch(/service|maintenance/i)
+  await expect(page.getByText(guidance.message,{exact:true})).toBeVisible()
+  const estimate = await ask('Calculate the EMI for a car costing 660000 INR, a down payment of 60000 INR, 0% annual interest, for 60 months.')
+  expect(estimate).toMatchObject({
     model_version:'gemma-4-31b-it',
+    session_id:guidance.session_id,
     results:expect.arrayContaining([expect.objectContaining({tool:'loan_emi',data:expect.objectContaining({ monthly:10000 })})]),
   })
   await expect(page.getByText('loan emi',{exact:true})).toBeVisible()

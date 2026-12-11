@@ -53,4 +53,6 @@ For production browser tests, set `PILOT_E2E_URL` to the deployed origin. Set `P
 
 ## Model availability
 
-The original price model and historical data power the local app. Depreciation, damage detection, and calibrated intervals are ready for separate providers. The assistant requires a configured language model. The supplied records have no listing dates.
+The public app supports guest valuations with the original Random Forest and Tree SHAP. Sign in to save vehicles, revisit predictions and use the Gemma 4 buying assistant. The age-and-mileage scenario reruns the original model on adjusted vehicle inputs. Forecasting changes in the future market requires dated sales data.
+
+Damage detection awaits a licensed, evaluated detector. Calibrated intervals and verified accuracy metrics await independent completed-sale data. The model integration guide links to both Colab workflows and specifies the required inputs. [Live app](https://price-pilot-2.vercel.app/app) · [Provider status](https://price-pilot-2.vercel.app/api/v1/models/status) · [Model integration guide](docs/ML_INTEGRATION_GUIDE.md)

@@ -30,12 +30,16 @@ The Vercel project uses the repository root. Vite builds `frontend/` and Vercel 
 | `PILOT_SECURE_COOKIES` | `true` |
 | `PILOT_SERVERLESS` | `true` |
 | `PILOT_GUEST_ONLY` | `false` with migrated PostgreSQL |
+| `PILOT_FORECAST_ADAPTER` | `age-mileage` enables the historical age-and-distance scenario |
+| `PILOT_LLM_URL` | `https://generativelanguage.googleapis.com/v1beta` |
+| `PILOT_LLM_MODEL` | `gemma-4-31b-it` on the free hosted Gemma tier |
+| `PILOT_LLM_KEY` | Sensitive backend variable with the existing Gemini API key |
 | `VERCEL_SUPPORT_LARGE_FUNCTIONS` | `1` |
 | `OPENBLAS_NUM_THREADS` and `OMP_NUM_THREADS` | `1` |
 
 For a guest-only deployment, set `PILOT_GUEST_ONLY=true` and use `sqlite:////tmp/price-pilot-guest.sqlite3` as `PILOT_DATABASE_URL`. The temporary database does not store accounts or user research. Move to the transaction pooler URL and set guest-only mode to false after verifying the migration.
 
-Smoke-test `/api/v1/health`, `/api/v1/models/status` and the public one-click valuation. Then check registration, sign-in, saving a valuation and comparison, signing in in a new browser session and reopening the saved data. On Windows, set `$env:PILOT_E2E_URL='https://price-pilot-2.vercel.app'` and run `npm.cmd --prefix frontend run test:e2e`. Set `PILOT_E2E_GUEST_ONLY=true` only while account storage is disabled. Run the account suite against a deployment where creating a synthetic QA account is permitted.
+Smoke-test `/api/v1/health`, `/api/v1/models/status` and the public one-click valuation. Then check registration, sign-in, saving a valuation and comparison, signing out, and signing back in to reopen the saved data. On Windows, set `$env:PILOT_E2E_URL='https://price-pilot-2.vercel.app'` and run `npm.cmd --prefix frontend run test:e2e`. Set `PILOT_E2E_GUEST_ONLY=true` only while account storage is disabled. Run the account suite against a deployment where creating a synthetic QA account is permitted. Set `PILOT_E2E_LIVE_PROVIDERS=true`, or enable the `live_providers` workflow dispatch input, to exercise the age-and-distance scenario and test actual Gemma guidance and tool calling within the free quota.
 
 ## Operations
 
