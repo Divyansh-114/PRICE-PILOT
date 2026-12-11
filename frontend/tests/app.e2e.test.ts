@@ -164,7 +164,7 @@ test('real guest valuation, SHAP, PDF and model status', async ({page,request}) 
   await page.getByRole('link', {name:'View model evaluation evidence'}).click()
   await expect(page.getByRole('heading', {name:'Model intelligence'})).toBeVisible()
   await expect(page.getByRole('heading', {name:'Price prediction'})).toBeVisible()
-  await expect(page.getByText('Historical advertised prices')).toBeVisible()
+  await expect(page.getByText('Historical advertised prices',{exact:true})).toBeVisible()
   await expect(page.getByRole('heading', {name:'Colab price experiment'})).toBeVisible()
   await expect(page.getByRole('heading', {name:'Research interval coverage'})).toBeVisible()
   await expect(page.getByRole('heading', {name:'Research candidate comparison'})).toBeVisible()
@@ -225,7 +225,7 @@ test('the deployed age and mileage scenario shows a chart and yearly results', a
 
 test('the deployed buying assistant gives guidance and runs a verified loan calculation', async ({page}) => {
   test.skip(!liveProviders||guestOnly, 'Run against a deployment with signed-in hosted chat enabled.')
-  test.setTimeout(190_000)
+  test.setTimeout(230_000)
   await page.goto('/register')
   await page.getByLabel('Name',{exact:true}).fill('QA Driver')
   await page.getByLabel('Email',{exact:true}).fill('pilot-release-qa-'+randomUUID()+'@example.test')
@@ -235,10 +235,17 @@ test('the deployed buying assistant gives guidance and runs a verified loan calc
   await page.goto('/app/assistant')
   const ask = async (prompt:string) => {
     await page.getByRole('textbox',{name:'Ask about a vehicle'}).fill(prompt)
-    const [reply] = await Promise.all([
+    const capture = (button:string) => Promise.all([
       page.waitForResponse(response=>response.url().endsWith('/api/v1/chat')&&response.request().method()==='POST', {timeout:65_000}),
-      page.getByRole('button',{name:'Send message'}).click(),
+      page.getByRole('button',{name:button,exact:true}).click(),
     ])
+    let [reply] = await capture('Send message')
+    if ([502,504].includes(reply.status())) {
+      await expect(page.getByRole('alert')).toBeVisible()
+      console.info('Hosted assistant transient response; verifying retry.')
+      const [retried] = await capture('Retry')
+      reply = retried
+    }
     expect(reply.ok(),await reply.text()).toBeTruthy()
     return await reply.json()
   }

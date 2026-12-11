@@ -2,13 +2,23 @@
 
 Intelligent Car Valuation, Market Analytics & AI-Powered Buying Assistance
 
-PRICE-PILOT estimates used-car prices in INR with the original Random Forest and its reconstructed notebook preprocessing. The workspace includes valuation reports, SHAP, deal analysis, comparisons, recommendations, market analytics and ownership tools.
+PRICE-PILOT estimates advertised used-car prices in INR with the original Random Forest and its reconstructed notebook preprocessing. The workspace includes valuation reports, SHAP, deal analysis, comparisons, recommendations, market analytics and ownership tools.
 
 ## Live demo
 
 [Open PRICE-PILOT](https://price-pilot-2.vercel.app/) or [run a sample valuation](https://price-pilot-2.vercel.app/app/predict). The React app and FastAPI backend share the Vercel Hobby deployment. [API documentation](https://price-pilot-2.vercel.app/docs) · [Health](https://price-pilot-2.vercel.app/api/v1/health) · [Provider status](https://price-pilot-2.vercel.app/api/v1/models/status)
 
 Guest valuation, explanations and PDF reports are available on the live demo. Registered users can save vehicles and review their prediction and comparison histories using Supabase Free PostgreSQL. See [deployment](docs/DEPLOYMENT.md) for the migration and environment setup.
+
+## Screens from production
+
+![PRICE-PILOT guest dashboard with historical market snapshot](reports/screenshots/dashboard.jpg)
+
+[Tree SHAP valuation](reports/screenshots/valuation-shap.jpg) · [Historical market analytics](reports/screenshots/market-analytics.jpg) · [Colab model comparison](reports/screenshots/model-intelligence.jpg)
+
+## System architecture
+
+React and Vite send same-origin requests to FastAPI on Vercel. FastAPI serves the preserved forest, generates Tree SHAP explanations and PDFs, and connects signed-in requests to Supabase PostgreSQL. The hosted Gemma assistant calls app tools through validated schemas. GitHub Actions checks the backend, PostgreSQL migrations, frontend build and browser workflows. [Architecture diagram and API](docs/ARCHITECTURE.md)
 
 ## Start on Windows
 
@@ -20,7 +30,7 @@ From PowerShell in `D:\CAR_MODEL`, use the environment prepared for this project
 
 Open [PRICE-PILOT locally](http://127.0.0.1:5173) or the [dashboard](http://127.0.0.1:5173/app). FastAPI provides [Swagger UI](http://127.0.0.1:8000/docs) and [OpenAPI JSON](http://127.0.0.1:8000/openapi.json). Press Ctrl+C in the terminal to stop both local services.
 
-On a fresh checkout, install Python 3.11 and Node.js 22 or newer, then run `.\scripts\Start-PricePilot.ps1 -Install`. The clone includes the compressed trained model and its training CSV under `original_ml/`. The backend loads them automatically. Python dependencies go into `.venv-price-pilot`, and Node dependencies go into `frontend/node_modules`.
+On a fresh checkout, install Python 3.12 and Node.js 22, then run `.\scripts\Start-PricePilot.ps1 -Install`. The clone includes the compressed trained model and its training CSV under `original_ml/`. The backend loads them automatically. Python dependencies go into `.venv-price-pilot`, and Node dependencies go into `frontend/node_modules`.
 
 Local startup defaults to SQLite in `runtime/`. Set a PostgreSQL connection string in the root `.env` to run the app against PostgreSQL. Docker Compose includes PostgreSQL and exposes the app at [port 8080](http://127.0.0.1:8080).
 
@@ -52,12 +62,6 @@ For production browser tests, set `PILOT_E2E_URL` to the deployed origin. Set `P
 - [Verification report](docs/TEST_REPORT.md)
 - [Machine learning experiments and Colab instructions](reports/PRICE_PILOT_COMPLETE_ML_REPORT.md)
 - [Model Intelligence dashboard](https://price-pilot-2.vercel.app/app/models)
-
-## Model availability
-
-The public app supports guest valuations with the original Random Forest and Tree SHAP. Sign in to save vehicles, revisit predictions and use the Gemma 4 buying assistant. The age-and-mileage scenario reruns the original model on adjusted vehicle inputs. Forecasting changes in the future market requires dated sales data.
-
-Damage detection awaits a licensed, evaluated detector. Calibrated intervals and verified accuracy metrics await independent completed-sale data. The model integration guide links to both Colab workflows and specifies the required inputs. [Live app](https://price-pilot-2.vercel.app/app) · [Provider status](https://price-pilot-2.vercel.app/api/v1/models/status) · [Model integration guide](docs/ML_INTEGRATION_GUIDE.md)
 
 ## Production model and research
 

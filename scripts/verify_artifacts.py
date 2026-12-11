@@ -18,6 +18,7 @@ def verify(source, digest, label):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--research-zip", type=Path)
+    parser.add_argument("--original-notebook", type=Path)
     args = parser.parse_args()
     manifest = json.loads((ROOT / "MODEL_ARTIFACT_MANIFEST.json").read_text(encoding="utf-8-sig"))
     for artifact in manifest["tracked"]:
@@ -27,6 +28,9 @@ def main():
         if unpacked := artifact.get("uncompressed_sha256"):
             with gzip.open(path, "rb") as source:
                 verify(source, unpacked, artifact["path"] + " (decompressed)")
+    if args.original_notebook:
+        with args.original_notebook.open("rb") as source:
+            verify(source, manifest["original_notebook"]["sha256"], "Original training notebook")
     if args.research_zip:
         with args.research_zip.open("rb") as source:
             verify(source, manifest["research"]["zip_sha256"], "Colab export")

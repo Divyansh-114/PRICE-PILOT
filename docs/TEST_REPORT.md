@@ -1,5 +1,7 @@
 # Verification report
 
+[The final release report](../FINAL_RELEASE_REPORT.md) contains the most recent production, CI and restoration checks. The earlier verification records follow below.
+
 ## Original forest evaluation provenance
 
 The archived notebook saves its forest in a separate fit from the one that produced the displayed test scores. Its categorical encoders and scaler were fitted before the random split. Reconstructing the documented split on the preserved CSV gives 12,328 training rows and 3,083 test rows. Of those test rows, 420 have the same ten application input fields as at least one training row. Those matches cannot establish vehicle identity because the archive has no stable vehicle IDs. The historical notebook also used the original CSV row index, whereas the live predictor sets that input to zero for a user-entered car.

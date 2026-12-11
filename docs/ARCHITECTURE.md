@@ -2,15 +2,18 @@
 
 ~~~mermaid
 flowchart LR
-  A[Browser] --> B[React and Vite]
-  B --> C[FastAPI /api/v1]
-  C --> D[(PostgreSQL)]
-  C --> E[Original Random Forest]
-  E --> F[Notebook preprocessing]
-  E --> G[Tree SHAP]
-  C --> H[Historical market and recommendation adapters]
-  C --> I[Forecast, interval and LLM providers]
-  C --> J[ReportLab PDF generator]
+  A[Browser and account cookie] --> B[React and Vite on Vercel]
+  B --> C[FastAPI Vercel Python Function]
+  C --> D[(Supabase PostgreSQL via Supavisor)]
+  C --> F[Validated specs and notebook preprocessing]
+  F --> E[Original Random Forest]
+  E --> G[Verified Tree SHAP]
+  C --> H[Historical market and rule-based recommendations]
+  C --> I[Gemma API with validated tool calls]
+  C --> J[Reports and financial calculators]
+  E --> K[Hypothetical age and mileage scenario]
+  L[GitHub Actions] --> M[Build, Alembic and browser QA]
+  M --> B
 ~~~
 
 ## Application boundaries
@@ -26,7 +29,7 @@ Open `/docs` or `/openapi.json` on the backend for full schemas. All application
 
 | Group | Routes |
 | --- | --- |
-| Service | GET `/health`, `/models/status`, `/models/telemetry`, `/dashboard` |
+| Service | GET `/health`, `/models/status`, `/models/intelligence`, `/models/telemetry`, `/dashboard` |
 | Account | POST `/auth/register`, `/auth/login`, `/auth/logout`; GET/PATCH `/auth/me` |
 | Valuations | GET `/vehicles/options`, `/vehicles/catalogue`; POST `/predict`, `/explain`, `/deal/analyze` |
 | Garage | GET `/predictions/history`, `/predictions/{id}`, `/vehicles/saved`; POST `/vehicles/save`; DELETE `/vehicles/saved/{id}` |
@@ -37,3 +40,18 @@ Open `/docs` or `/openapi.json` on the backend for full schemas. All application
 | Calculators | POST `/calculators/emi`, `/calculators/ownership` |
 
 Guests can access the calculators, historical insights, public valuations and public reports. Private resources require the account cookie. Unavailable providers return HTTP 503 with a reason and leave the other tools usable. Validation failures use HTTP 422 with a message and, for schema errors, per-field details.
+
+
+## ML research workflow
+
+~~~mermaid
+flowchart LR
+  A[Licensed archived listings] --> B[Audit and group identical inputs]
+  B --> C[Grouped train, validation, calibration and test]
+  C --> D[Pipeline tuning in hosted Colab]
+  D --> E[Selection on validation MAE and resource gates]
+  E --> F[Final internal holdout and separate calibration]
+  F --> G[Artifact manifest, metrics and 300 DPI figures]
+  G --> H[Model Intelligence and private recovery archive]
+  I[Verified original forest] --> J[Active production estimate and Tree SHAP]
+~~~
