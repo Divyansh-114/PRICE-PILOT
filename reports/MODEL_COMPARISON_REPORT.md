@@ -1,6 +1,14 @@
 # Model comparison protocol
 
-The comparison leaderboard is pending the hosted Colab run. Candidate selection uses lowest validation MAE among models within a 32 MiB artifact budget and a 75 ms p95 Colab single-row latency screen. Test results are released only after the shortlist and production candidate are written. Final promotion separately requires preview latency, memory, input support, behavior, and review of error by segment.
+The hosted Colab CPU run completed using 8,356 training, 2,314 validation, 2,286 calibration and 2,284 final test rows. Selection used lowest validation MAE among models under 32 MiB and 75 ms p95 Colab single-row latency. The shortlist was locked before inspecting final test results. Final promotion requires independent validation and preview resource and input-compatibility checks.
+
+| Model | Validation MAE (INR) | Test MAE (INR) | Test R-squared | Colab p95 latency |
+| --- | --- | --- | --- | --- |
+| Random Forest | 104,789 | 105,559 | 0.910 | 30.0 ms |
+| Extra Trees | 105,271 | 97,921 | 0.935 | 21.0 ms |
+| Histogram boosting | 106,871 | 101,158 | 0.921 | 15.7 ms |
+
+The validation protocol picked the new Random Forest with 80 trees, depth 22, a minimum of three examples per leaf and feature fraction 0.8. Extra Trees led on the final test, demonstrating sensitivity to the holdout. Changing the choice using this observed test would invalidate its role as final evidence. The MLP's validation R-squared was -0.617 despite 0.932 in training, so its squared-error performance is poor on unseen listings. [Exact metrics CSV](MODEL_METRICS.csv) · [Parameters and segment metrics](MODEL_METRICS.json)
 
 | Candidate | Algorithm and rationale | Bounded search |
 | --- | --- | --- |

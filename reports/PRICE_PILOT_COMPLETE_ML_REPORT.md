@@ -2,7 +2,7 @@
 
 ## Machine learning and deployment report
 
-The production estimator is the archived Random Forest `rf-974b04dbcc49`. It estimates advertised used-car prices in INR. The candidate workflows can compare new regressors, calculate 90% and 95% intervals and train a separate damage detector in hosted Google Colab. Model Intelligence publishes aggregate results only when the report matches the active model version and checksum.
+The production estimator is the archived Random Forest `rf-974b04dbcc49`. It estimates advertised used-car prices in INR. The completed Colab CPU study evaluated ten regressors and calculated 90% and 95% intervals for the research candidate. Model Intelligence displays research results separately from metrics associated with active providers.
 
 ### Evidence available today
 
@@ -10,12 +10,14 @@ The production estimator is the archived Random Forest `rf-974b04dbcc49`. It est
 | --- | --- |
 | Dataset audit | 15,411 observations, 32 brands, 120 model labels. 15,240 rows remain after deduplication and excluding four electric listings from the candidate cohort. |
 | Price model | The original checksum-verified Random Forest and its serving pipeline are available as the production model. |
-| Candidate model comparison | Reproducible Colab experiment is ready. Scores and selection await the hosted run. |
-| Intervals | Serving supports 90% and 95% split-conformal ranges. Calibration artifacts await model training and held-out evaluation. |
+| Candidate model comparison | Random Forest won on validation MAE, INR 104,789. Held-out MAE was INR 105,559 and R-squared was 0.910 on 2,284 listings. |
+| Intervals | Candidate overall observed coverage was 90.98% and 95.10%. Coverage above INR 15 lakh was 37.0% and 53.2%. The bands remain research evidence. |
 | Damage | COCO preparation, grouped training, metrics and ONNX export are ready. Production detection awaits evaluated weights. |
 | Depreciation | Age-and-mileage scenario remains available. Temporal forecasting awaits dated completed sales. |
 
 Release verification passed 15 backend tests, 3 frontend unit tests, and all 10 production browser tests. The live health and dashboard endpoints confirmed database availability and the original price-model checksum. [Production dashboard](https://price-pilot-2.vercel.app/app/models)
+
+The new forest lacks independent completed-sale validation and excludes electric vehicles. The intervals under-cover expensive listings. These are material release blockers. The original forest remains the production estimator.
 
 ### Scientific safeguards
 

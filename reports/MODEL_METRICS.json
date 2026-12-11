@@ -1,12 +1,822 @@
 {
-  "schema_version": 1,
-  "status": "awaiting_colab_experiments",
-  "active_price_model": "rf-974b04dbcc49",
-  "published_evaluations": [],
-  "metric_rows": [],
+  "selected": "Random Forest",
+  "models": [
+    {
+      "model": "Linear regression",
+      "model_sha256": "cfb7e9ffcdad91e28caa5ce6b512579bfee6576364c716170b94d25f1428ebae",
+      "size_bytes": 4842,
+      "hyperparameters": {},
+      "cv_mae_mean": 222333.18193045488,
+      "cv_mae_std": 10390.079395802406,
+      "cv_mae_folds": [
+        223927.35141758888,
+        234186.17989457538,
+        208886.01447920036
+      ],
+      "fit_seconds": 0.14008617401123047,
+      "training": {
+        "R\u00b2": 0.711025076804589,
+        "MAE": 209402.05355511245,
+        "MSE": 243667515067.1129,
+        "RMSE": 493626.8986462477,
+        "Median AE": 122257.22568666976,
+        "MAPE": 31.395937870017455,
+        "SMAPE": 34.33442095468948
+      },
+      "validation": {
+        "R\u00b2": 0.679764535475504,
+        "MAE": 210580.32316399954,
+        "MSE": 263633016440.79337,
+        "RMSE": 513452.05856125784,
+        "Median AE": 120628.9009199749,
+        "MAPE": 31.838237262490505,
+        "SMAPE": 33.93914831784782
+      },
+      "latency_p50_ms": 9.261530999992829,
+      "latency_p95_ms": 14.04290479998167,
+      "process_rss_mib": 362.7734375
+    },
+    {
+      "model": "Ridge",
+      "model_sha256": "47e730879d94889eb37f9465c9050022c4482b4d1cd4d5f9339d7eb0c2dae906",
+      "size_bytes": 4103,
+      "hyperparameters": {
+        "model__alpha": 20
+      },
+      "cv_mae_mean": 219282.85356706035,
+      "cv_mae_std": 6103.939540904688,
+      "cv_mae_folds": [
+        215250.47191987408,
+        227909.03989497165,
+        214689.04888633537
+      ],
+      "fit_seconds": 0.0802457332611084,
+      "training": {
+        "R\u00b2": 0.7027108630597299,
+        "MAE": 210863.3479162021,
+        "MSE": 250678171149.46332,
+        "RMSE": 500677.7118561034,
+        "Median AE": 124203.95271888329,
+        "MAPE": 31.881320987408873,
+        "SMAPE": 35.28107962139204
+      },
+      "validation": {
+        "R\u00b2": 0.6819599178597374,
+        "MAE": 211553.30270522265,
+        "MSE": 261825673581.20145,
+        "RMSE": 511689.03992679133,
+        "Median AE": 124703.10621448269,
+        "MAPE": 32.42038469761184,
+        "SMAPE": 35.03898415063093
+      },
+      "latency_p50_ms": 8.460784999982707,
+      "latency_p95_ms": 11.226472299964026,
+      "process_rss_mib": 364.57421875
+    },
+    {
+      "model": "Lasso",
+      "model_sha256": "75902cc34431c75066d30d49362c6d383922a2356fdfc697956f1cf1df082130",
+      "size_bytes": 3980,
+      "hyperparameters": {
+        "model__alpha": 500
+      },
+      "cv_mae_mean": 220150.1765196231,
+      "cv_mae_std": 7133.889553998676,
+      "cv_mae_folds": [
+        218377.59917046738,
+        229637.74692478756,
+        212435.18346361443
+      ],
+      "fit_seconds": 0.11438322067260742,
+      "training": {
+        "R\u00b2": 0.7058596494314702,
+        "MAE": 209035.65016467703,
+        "MSE": 248023072422.57385,
+        "RMSE": 498019.14865050506,
+        "Median AE": 123790.35819319962,
+        "MAPE": 31.597152432359408,
+        "SMAPE": 34.95692585411837
+      },
+      "validation": {
+        "R\u00b2": 0.6815727945594798,
+        "MAE": 210759.85000284956,
+        "MSE": 262144371835.10333,
+        "RMSE": 512000.36312008934,
+        "Median AE": 123617.41203477065,
+        "MAPE": 32.40592752773377,
+        "SMAPE": 34.96413525436319
+      },
+      "latency_p50_ms": 8.832598499964206,
+      "latency_p95_ms": 10.054394200005845,
+      "process_rss_mib": 364.73828125
+    },
+    {
+      "model": "Elastic Net",
+      "model_sha256": "0bd1855d2b17c25c9600cc6da9db949c3bb4c8ed7833ee9787159b410b4cc104",
+      "size_bytes": 4173,
+      "hyperparameters": {
+        "model__alpha": 0.01
+      },
+      "cv_mae_mean": 219235.63743650354,
+      "cv_mae_std": 6117.9441585508375,
+      "cv_mae_folds": [
+        215231.36936980335,
+        227879.9276730924,
+        214595.61526661486
+      ],
+      "fit_seconds": 0.3249342441558838,
+      "training": {
+        "R\u00b2": 0.6989474237248352,
+        "MAE": 211962.43810475376,
+        "MSE": 253851553464.78452,
+        "RMSE": 503836.83218357957,
+        "Median AE": 124984.15963671356,
+        "MAPE": 32.12677914287425,
+        "SMAPE": 35.65491475889418
+      },
+      "validation": {
+        "R\u00b2": 0.6805298491258867,
+        "MAE": 212289.81051920634,
+        "MSE": 263002973961.0409,
+        "RMSE": 512838.1557187812,
+        "Median AE": 126125.73888474272,
+        "MAPE": 32.66626204770618,
+        "SMAPE": 35.42433739654005
+      },
+      "latency_p50_ms": 8.499732499984702,
+      "latency_p95_ms": 10.391991499989217,
+      "process_rss_mib": 364.74609375
+    },
+    {
+      "model": "Decision tree",
+      "model_sha256": "952c31c41626078a4665e632d604f747f34bba33bf23f084e2a4d82078ab6223",
+      "size_bytes": 32639,
+      "hyperparameters": {
+        "model__max_depth": 15
+      },
+      "cv_mae_mean": 132198.2382049935,
+      "cv_mae_std": 6756.482257471006,
+      "cv_mae_folds": [
+        139449.40974315364,
+        123183.73211395534,
+        133961.5727578716
+      ],
+      "fit_seconds": 0.1114206314086914,
+      "training": {
+        "R\u00b2": 0.8191208219058661,
+        "MAE": 101930.5428299619,
+        "MSE": 152519738966.33014,
+        "RMSE": 390537.7561341927,
+        "Median AE": 48207.142857142855,
+        "MAPE": 12.279686266929406,
+        "SMAPE": 11.740351694216375
+      },
+      "validation": {
+        "R\u00b2": 0.7848680541390107,
+        "MAE": 129323.35551012974,
+        "MSE": 177106817023.92032,
+        "RMSE": 420840.6076223162,
+        "Median AE": 60000.0,
+        "MAPE": 15.252576618132771,
+        "SMAPE": 14.507949800907765
+      },
+      "latency_p50_ms": 8.570919499987895,
+      "latency_p95_ms": 11.176082000000065,
+      "process_rss_mib": 365.1171875
+    },
+    {
+      "model": "Random Forest",
+      "model_sha256": "a23c92b0587a8dbd90b3b17ae9ffbdb0e83e07ec919b0ecf59973e358af10a45",
+      "size_bytes": 4658691,
+      "hyperparameters": {
+        "model__max_depth": 22,
+        "model__min_samples_leaf": 3
+      },
+      "cv_mae_mean": 113696.94194163241,
+      "cv_mae_std": 2944.768903184699,
+      "cv_mae_folds": [
+        112435.32578202673,
+        110890.63795763637,
+        117764.86208523413
+      ],
+      "fit_seconds": 3.2325165271759033,
+      "training": {
+        "R\u00b2": 0.8840481032512487,
+        "MAE": 72537.09393334403,
+        "MSE": 97772188104.29764,
+        "RMSE": 312685.44594256004,
+        "Median AE": 38059.20679160551,
+        "MAPE": 9.570157292282031,
+        "SMAPE": 9.162187083423849
+      },
+      "validation": {
+        "R\u00b2": 0.8629496679915518,
+        "MAE": 104788.66362972977,
+        "MSE": 112826330729.01146,
+        "RMSE": 335896.3094900143,
+        "Median AE": 53409.44925887033,
+        "MAPE": 13.23140076459271,
+        "SMAPE": 12.67625065210166
+      },
+      "latency_p50_ms": 16.688937999987274,
+      "latency_p95_ms": 30.015519899984607,
+      "process_rss_mib": 376.28515625,
+      "test": {
+        "R\u00b2": 0.9096007750559791,
+        "MAE": 105558.52774637105,
+        "MSE": 66647131417.49509,
+        "RMSE": 258161.05712809414,
+        "Median AE": 54139.5757015142,
+        "MAPE": 13.791020866111092,
+        "SMAPE": 13.181945293019806
+      }
+    },
+    {
+      "model": "Extra Trees",
+      "model_sha256": "6d2ccd29afcdb52735e6dc57177f80ae7d68792dde89706934af326cd8511de1",
+      "size_bytes": 6018485,
+      "hyperparameters": {
+        "model__max_depth": 22,
+        "model__max_features": 1.0
+      },
+      "cv_mae_mean": 110825.18053362111,
+      "cv_mae_std": 4188.794067053907,
+      "cv_mae_folds": [
+        108346.23845520277,
+        107405.23870926427,
+        116724.06443639626
+      ],
+      "fit_seconds": 4.447165250778198,
+      "training": {
+        "R\u00b2": 0.9033887349543818,
+        "MAE": 70706.07725045676,
+        "MSE": 81463909120.021,
+        "RMSE": 285418.83105363074,
+        "Median AE": 39435.39534311817,
+        "MAPE": 9.757189338618833,
+        "SMAPE": 9.366401587597286
+      },
+      "validation": {
+        "R\u00b2": 0.8640696780433739,
+        "MAE": 105270.61592327812,
+        "MSE": 111904285355.79123,
+        "RMSE": 334520.9789471973,
+        "Median AE": 52135.694250772474,
+        "MAPE": 13.260789197894043,
+        "SMAPE": 12.618221537801785
+      },
+      "latency_p50_ms": 16.85287899999821,
+      "latency_p95_ms": 20.98375205003435,
+      "process_rss_mib": 381.72265625,
+      "test": {
+        "R\u00b2": 0.9350144493294107,
+        "MAE": 97921.13506012878,
+        "MSE": 47910814926.3786,
+        "RMSE": 218885.39221788786,
+        "Median AE": 53425.18453829666,
+        "MAPE": 13.499378418535258,
+        "SMAPE": 12.864050264393967
+      }
+    },
+    {
+      "model": "Histogram boosting",
+      "model_sha256": "ba960479dad1156792a66cbe98c34eb194fa38247f830cbd38b67466a97a4d75",
+      "size_bytes": 232439,
+      "hyperparameters": {
+        "model__learning_rate": 0.12,
+        "model__max_leaf_nodes": 31
+      },
+      "cv_mae_mean": 114950.12055633024,
+      "cv_mae_std": 1586.631900062243,
+      "cv_mae_folds": [
+        112779.13060967435,
+        115544.49113799955,
+        116526.73992131677
+      ],
+      "fit_seconds": 1.8602864742279053,
+      "training": {
+        "R\u00b2": 0.9056750257166757,
+        "MAE": 83902.35422326498,
+        "MSE": 79536078211.34268,
+        "RMSE": 282021.41445525497,
+        "Median AE": 50509.11991019116,
+        "MAPE": 12.24612006516467,
+        "SMAPE": 11.770123881908757
+      },
+      "validation": {
+        "R\u00b2": 0.8650446842155932,
+        "MAE": 106870.95970206834,
+        "MSE": 111101614050.74934,
+        "RMSE": 333319.0874383724,
+        "Median AE": 56031.71316871053,
+        "MAPE": 13.676420155334931,
+        "SMAPE": 13.045261434129502
+      },
+      "latency_p50_ms": 11.603818499992258,
+      "latency_p95_ms": 15.740815300026153,
+      "process_rss_mib": 382.265625,
+      "test": {
+        "R\u00b2": 0.9206861384948676,
+        "MAE": 101157.66889242375,
+        "MSE": 58474410087.41953,
+        "RMSE": 241814.8260289669,
+        "Median AE": 53019.745440596394,
+        "MAPE": 13.631377198426827,
+        "SMAPE": 13.0080197897299
+      }
+    },
+    {
+      "model": "Tabular MLP",
+      "model_sha256": "e7e9ea5413e3b01286861d34e1212f58b59967bf9846a8a39398c917f9cefa75",
+      "size_bytes": 277713,
+      "hyperparameters": {
+        "model__regressor__hidden_layer_sizes": [
+          64,
+          32,
+          16
+        ]
+      },
+      "cv_mae_mean": 117756.75857657679,
+      "cv_mae_std": 6083.517964824872,
+      "cv_mae_folds": [
+        124855.62944065881,
+        109998.01077980969,
+        118416.63550926183
+      ],
+      "fit_seconds": 6.781129598617554,
+      "training": {
+        "R\u00b2": 0.9323564240817447,
+        "MAE": 93244.41566079707,
+        "MSE": 57037966727.33788,
+        "RMSE": 238826.22705083687,
+        "Median AE": 50462.75206565828,
+        "MAPE": 11.914148779195795,
+        "SMAPE": 12.018455222761418
+      },
+      "validation": {
+        "R\u00b2": -0.6174548172169343,
+        "MAE": 127415.1115487335,
+        "MSE": 1331565487453.9182,
+        "RMSE": 1153934.7847490855,
+        "Median AE": 54044.890845294576,
+        "MAPE": 13.085858835591166,
+        "SMAPE": 13.126841573160938
+      },
+      "latency_p50_ms": 8.737506500011705,
+      "latency_p95_ms": 12.825147199993125,
+      "process_rss_mib": 382.34375
+    },
+    {
+      "model": "Voting ensemble",
+      "model_sha256": "972f53e7740c99a573cb18ca20421657b416d7a0e79d00b2eae4e5229298ce49",
+      "size_bytes": 4946732,
+      "hyperparameters": {
+        "model__weights": [
+          1,
+          2,
+          5
+        ]
+      },
+      "cv_mae_mean": 114781.26716723404,
+      "cv_mae_std": 3640.7161571938736,
+      "cv_mae_folds": [
+        110103.84443877575,
+        115256.24339192349,
+        118983.7136710029
+      ],
+      "fit_seconds": 4.255487442016602,
+      "training": {
+        "R\u00b2": 0.8901332918152942,
+        "MAE": 86219.81966787866,
+        "MSE": 92641075827.42674,
+        "RMSE": 304369.9653832926,
+        "Median AE": 51058.23532832777,
+        "MAPE": 12.46518830147994,
+        "SMAPE": 12.379920777781109
+      },
+      "validation": {
+        "R\u00b2": 0.8599485207389379,
+        "MAE": 107225.46980471001,
+        "MSE": 115297017428.76357,
+        "RMSE": 339554.14506196737,
+        "Median AE": 56257.68211550123,
+        "MAPE": 14.157865466121864,
+        "SMAPE": 13.816144939691252
+      },
+      "latency_p50_ms": 19.939931000010347,
+      "latency_p95_ms": 34.190884899993534,
+      "process_rss_mib": 382.66796875
+    }
+  ],
+  "interval_evaluation": [
+    {
+      "target_coverage": 0.9,
+      "empirical_coverage": 0.9098073555166375,
+      "mean_width_inr": 410091.18005177437,
+      "median_width_inr": 412295.9623015877,
+      "radius_inr": 206147.98115079384,
+      "calibration_n": 2099,
+      "calibration_rows": 2286,
+      "test_n": 2284,
+      "test_groups": 2099,
+      "test_complete_group_coverage": 0.9042401143401619,
+      "segments": {
+        "fuel_type": {
+          "CNG": {
+            "samples": 39,
+            "empirical_coverage": 1.0,
+            "mean_width_inr": 410572.48108106316
+          },
+          "Diesel": {
+            "samples": 1103,
+            "empirical_coverage": 0.8540344514959202,
+            "mean_width_inr": 412259.58937558555
+          },
+          "LPG": {
+            "samples": 5,
+            "empirical_coverage": 1.0,
+            "mean_width_inr": 375288.85110028886
+          },
+          "Petrol": {
+            "samples": 1137,
+            "empirical_coverage": 0.9604221635883905,
+            "mean_width_inr": 408124.14875929547
+          }
+        },
+        "transmission_type": {
+          "Automatic": {
+            "samples": 489,
+            "empirical_coverage": 0.7014314928425358,
+            "mean_width_inr": 412225.7741516468
+          },
+          "Manual": {
+            "samples": 1795,
+            "empirical_coverage": 0.9665738161559888,
+            "mean_width_inr": 409509.6666730347
+          }
+        },
+        "model": {
+          "Alto": {
+            "samples": 119,
+            "empirical_coverage": 1.0,
+            "mean_width_inr": 393023.70564018184
+          },
+          "Amaze": {
+            "samples": 58,
+            "empirical_coverage": 1.0,
+            "mean_width_inr": 412295.9623015877
+          },
+          "City": {
+            "samples": 125,
+            "empirical_coverage": 0.96,
+            "mean_width_inr": 410143.06970342196
+          },
+          "Ecosport": {
+            "samples": 65,
+            "empirical_coverage": 0.9846153846153847,
+            "mean_width_inr": 412295.9623015877
+          },
+          "Ertiga": {
+            "samples": 62,
+            "empirical_coverage": 0.9838709677419355,
+            "mean_width_inr": 412295.9623015877
+          },
+          "Grand": {
+            "samples": 93,
+            "empirical_coverage": 1.0,
+            "mean_width_inr": 412295.9623015877
+          },
+          "Innova": {
+            "samples": 74,
+            "empirical_coverage": 0.7297297297297297,
+            "mean_width_inr": 412295.9623015877
+          },
+          "Other": {
+            "samples": 1134,
+            "empirical_coverage": 0.8465608465608465,
+            "mean_width_inr": 411583.91451906966
+          },
+          "Swift": {
+            "samples": 118,
+            "empirical_coverage": 1.0,
+            "mean_width_inr": 411831.1215361855
+          },
+          "Swift Dzire": {
+            "samples": 135,
+            "empirical_coverage": 0.9925925925925926,
+            "mean_width_inr": 412295.9623015877
+          },
+          "Verna": {
+            "samples": 80,
+            "empirical_coverage": 0.9625,
+            "mean_width_inr": 411933.0157346997
+          },
+          "Wagon R": {
+            "samples": 103,
+            "empirical_coverage": 1.0,
+            "mean_width_inr": 396938.0650195327
+          },
+          "i20": {
+            "samples": 118,
+            "empirical_coverage": 0.9915254237288136,
+            "mean_width_inr": 412295.9623015876
+          }
+        },
+        "price_band": {
+          "3.5 to 7 lakh": {
+            "samples": 1023,
+            "empirical_coverage": 0.9872922776148583,
+            "mean_width_inr": 412295.9623015877
+          },
+          "7 to 15 lakh": {
+            "samples": 601,
+            "empirical_coverage": 0.8652246256239601,
+            "mean_width_inr": 412295.9623015877
+          },
+          "Above 15 lakh": {
+            "samples": 173,
+            "empirical_coverage": 0.3699421965317919,
+            "mean_width_inr": 412295.9623015877
+          },
+          "Under 3.5 lakh": {
+            "samples": 487,
+            "empirical_coverage": 0.9938398357289527,
+            "mean_width_inr": 401955.6693681717
+          }
+        }
+      }
+    },
+    {
+      "target_coverage": 0.95,
+      "empirical_coverage": 0.9509632224168126,
+      "mean_width_inr": 675577.5577927091,
+      "median_width_inr": 691992.75974026,
+      "radius_inr": 345996.37987013,
+      "calibration_n": 2099,
+      "calibration_rows": 2286,
+      "test_n": 2284,
+      "test_groups": 2099,
+      "test_complete_group_coverage": 0.9475940924249643,
+      "segments": {
+        "fuel_type": {
+          "CNG": {
+            "samples": 39,
+            "empirical_coverage": 1.0,
+            "mean_width_inr": 661427.5776947826
+          },
+          "Diesel": {
+            "samples": 1103,
+            "empirical_coverage": 0.9202175883952856,
+            "mean_width_inr": 689064.0023670422
+          },
+          "LPG": {
+            "samples": 5,
+            "empirical_coverage": 1.0,
+            "mean_width_inr": 525764.8248765125
+          },
+          "Petrol": {
+            "samples": 1137,
+            "empirical_coverage": 0.978891820580475,
+            "mean_width_inr": 663638.5644091653
+          }
+        },
+        "transmission_type": {
+          "Automatic": {
+            "samples": 489,
+            "empirical_coverage": 0.8057259713701431,
+            "mean_width_inr": 691073.6020531496
+          },
+          "Manual": {
+            "samples": 1795,
+            "empirical_coverage": 0.9905292479108635,
+            "mean_width_inr": 671356.0727546281
+          }
+        },
+        "model": {
+          "Alto": {
+            "samples": 119,
+            "empirical_coverage": 1.0,
+            "mean_width_inr": 588065.2877876142
+          },
+          "Amaze": {
+            "samples": 58,
+            "empirical_coverage": 1.0,
+            "mean_width_inr": 691872.6551459797
+          },
+          "City": {
+            "samples": 125,
+            "empirical_coverage": 0.992,
+            "mean_width_inr": 678459.4685079505
+          },
+          "Ecosport": {
+            "samples": 65,
+            "empirical_coverage": 1.0,
+            "mean_width_inr": 691992.7597402598
+          },
+          "Ertiga": {
+            "samples": 62,
+            "empirical_coverage": 0.9838709677419355,
+            "mean_width_inr": 691992.75974026
+          },
+          "Grand": {
+            "samples": 93,
+            "empirical_coverage": 1.0,
+            "mean_width_inr": 691781.2595133364
+          },
+          "Innova": {
+            "samples": 74,
+            "empirical_coverage": 0.9459459459459459,
+            "mean_width_inr": 691992.75974026
+          },
+          "Other": {
+            "samples": 1134,
+            "empirical_coverage": 0.9065255731922398,
+            "mean_width_inr": 680355.613258196
+          },
+          "Swift": {
+            "samples": 118,
+            "empirical_coverage": 1.0,
+            "mean_width_inr": 681090.4262032274
+          },
+          "Swift Dzire": {
+            "samples": 135,
+            "empirical_coverage": 1.0,
+            "mean_width_inr": 688801.8982224129
+          },
+          "Verna": {
+            "samples": 80,
+            "empirical_coverage": 1.0,
+            "mean_width_inr": 683680.0337869597
+          },
+          "Wagon R": {
+            "samples": 103,
+            "empirical_coverage": 1.0,
+            "mean_width_inr": 622849.1513183996
+          },
+          "i20": {
+            "samples": 118,
+            "empirical_coverage": 1.0,
+            "mean_width_inr": 686009.0345065717
+          }
+        },
+        "price_band": {
+          "3.5 to 7 lakh": {
+            "samples": 1023,
+            "empirical_coverage": 0.9951124144672532,
+            "mean_width_inr": 690854.1183409593
+          },
+          "7 to 15 lakh": {
+            "samples": 601,
+            "empirical_coverage": 0.956738768718802,
+            "mean_width_inr": 691992.75974026
+          },
+          "Above 15 lakh": {
+            "samples": 173,
+            "empirical_coverage": 0.5317919075144508,
+            "mean_width_inr": 691992.7597402598
+          },
+          "Under 3.5 lakh": {
+            "samples": 487,
+            "empirical_coverage": 1.0,
+            "mean_width_inr": 617398.3221699899
+          }
+        }
+      }
+    }
+  ],
+  "segment_errors": {
+    "fuel_type": {
+      "CNG": {
+        "size": 39,
+        "mean": 38702.88331904512,
+        "median": 37711.225996225985
+      },
+      "Diesel": {
+        "size": 1103,
+        "mean": 140005.60041804562,
+        "median": 76399.18859649135
+      },
+      "LPG": {
+        "size": 5,
+        "mean": 42574.150592463106,
+        "median": 25714.1435647686
+      },
+      "Petrol": {
+        "size": 1137,
+        "mean": 74711.71232119793,
+        "median": 41109.900395056
+      }
+    },
+    "transmission_type": {
+      "Automatic": {
+        "size": 489,
+        "mean": 244833.71709513667,
+        "median": 93128.67372211139
+      },
+      "Manual": {
+        "size": 1795,
+        "mean": 67616.70736110842,
+        "median": 48767.30066808185
+      }
+    },
+    "model": {
+      "Alto": {
+        "size": 119,
+        "mean": 26546.21371761633,
+        "median": 23352.97163362964
+      },
+      "Amaze": {
+        "size": 58,
+        "mean": 52567.118060687164,
+        "median": 43309.755363412405
+      },
+      "City": {
+        "size": 125,
+        "mean": 74866.24368976674,
+        "median": 52827.60642135644
+      },
+      "Ecosport": {
+        "size": 65,
+        "mean": 85162.43211117589,
+        "median": 75955.61925207142
+      },
+      "Ertiga": {
+        "size": 62,
+        "mean": 72837.46107393193,
+        "median": 54812.55817099579
+      },
+      "Grand": {
+        "size": 93,
+        "mean": 45551.88844571008,
+        "median": 37024.58985458984
+      },
+      "Innova": {
+        "size": 74,
+        "mean": 155496.35841039725,
+        "median": 148340.1517406205
+      },
+      "Other": {
+        "size": 1134,
+        "mean": 149050.88425389116,
+        "median": 67000.16911907544
+      },
+      "Swift": {
+        "size": 118,
+        "mean": 50695.549791853606,
+        "median": 44467.73561507944
+      },
+      "Swift Dzire": {
+        "size": 135,
+        "mean": 60110.336337587556,
+        "median": 48565.590646266006
+      },
+      "Verna": {
+        "size": 80,
+        "mean": 75698.81937688508,
+        "median": 65685.5519480519
+      },
+      "Wagon R": {
+        "size": 103,
+        "mean": 38407.93967537894,
+        "median": 31627.01242334055
+      },
+      "i20": {
+        "size": 118,
+        "mean": 55952.30040935021,
+        "median": 42535.71699752682
+      }
+    },
+    "price_band": {
+      "3.5 to 7 lakh": {
+        "size": 1023,
+        "mean": 58213.13444501794,
+        "median": 45723.93106893101
+      },
+      "7 to 15 lakh": {
+        "size": 601,
+        "mean": 116204.71124246008,
+        "median": 83236.01183538686
+      },
+      "Above 15 lakh": {
+        "size": 173,
+        "mean": 513636.7143009842,
+        "median": 298378.5443029208
+      },
+      "Under 3.5 lakh": {
+        "size": 487,
+        "mean": 46910.59097468036,
+        "median": 35473.36805555559
+      }
+    }
+  },
+  "seed": 42,
+  "sklearn": "1.9.0",
+  "library_versions": {
+    "pandas": "2.2.3",
+    "numpy": "2.4.6",
+    "joblib": "1.6.0"
+  },
   "notes": [
-    "The CSV is a header-only reporting schema until Colab produces measured rows.",
-    "The original artifact lacks independent completed-sale evaluation.",
-    "Public model evaluation artifacts require a matching model version and checksum."
+    "SHAP uses a 30-row training background and 24 held-out rows with encoded features."
   ]
 }

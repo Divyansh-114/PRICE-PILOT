@@ -1,0 +1,287 @@
+{
+  "algorithm": "Random Forest",
+  "price": {
+    "schema_version": 1,
+    "model_sha256": "a23c92b0587a8dbd90b3b17ae9ffbdb0e83e07ec919b0ecf59973e358af10a45",
+    "protocol": "internal_grouped_holdout",
+    "dataset": "CarDekho listing snapshot",
+    "target": "Advertised used-car prices in INR",
+    "training_samples": 8356,
+    "evaluation_samples": 2284,
+    "limitations": [
+      "Internal grouped holdout of archived listings.",
+      "Completed-transaction accuracy is unverified.",
+      "Electric vehicles excluded from this candidate."
+    ],
+    "model_version": "listings-a23c92b0587a",
+    "metrics": [
+      {
+        "label": "R²",
+        "value": 0.9096007750559791,
+        "unit": "score"
+      },
+      {
+        "label": "MAE",
+        "value": 105558.52774637105,
+        "unit": "INR"
+      },
+      {
+        "label": "MSE",
+        "value": 66647131417.49509,
+        "unit": "INR²"
+      },
+      {
+        "label": "RMSE",
+        "value": 258161.05712809414,
+        "unit": "INR"
+      },
+      {
+        "label": "Median AE",
+        "value": 54139.5757015142,
+        "unit": "INR"
+      },
+      {
+        "label": "MAPE",
+        "value": 13.791020866111092,
+        "unit": "%"
+      },
+      {
+        "label": "SMAPE",
+        "value": 13.181945293019806,
+        "unit": "%"
+      },
+      {
+        "label": "Colab CPU p95 inference",
+        "value": 30.015519899984607,
+        "unit": "ms"
+      },
+      {
+        "label": "Artifact size",
+        "value": 4.442873954772949,
+        "unit": "MiB"
+      }
+    ],
+    "charts": [
+      {
+        "title": "Validation MAE by candidate",
+        "points": [
+          {
+            "label": "Linear regression",
+            "value": 210580.32316399954,
+            "unit": "INR"
+          },
+          {
+            "label": "Ridge",
+            "value": 211553.30270522265,
+            "unit": "INR"
+          },
+          {
+            "label": "Lasso",
+            "value": 210759.85000284956,
+            "unit": "INR"
+          },
+          {
+            "label": "Elastic Net",
+            "value": 212289.81051920634,
+            "unit": "INR"
+          },
+          {
+            "label": "Decision tree",
+            "value": 129323.35551012974,
+            "unit": "INR"
+          },
+          {
+            "label": "Random Forest",
+            "value": 104788.66362972977,
+            "unit": "INR"
+          },
+          {
+            "label": "Extra Trees",
+            "value": 105270.61592327812,
+            "unit": "INR"
+          },
+          {
+            "label": "Histogram boosting",
+            "value": 106870.95970206834,
+            "unit": "INR"
+          },
+          {
+            "label": "Tabular MLP",
+            "value": 127415.1115487335,
+            "unit": "INR"
+          },
+          {
+            "label": "Voting ensemble",
+            "value": 107225.46980471001,
+            "unit": "INR"
+          }
+        ]
+      },
+      {
+        "title": "Validation permutation importance (change in MAE)",
+        "points": [
+          {
+            "label": "model",
+            "value": 13384.03031757649,
+            "unit": "INR"
+          },
+          {
+            "label": "vehicle_age",
+            "value": 168874.09536889935,
+            "unit": "INR"
+          },
+          {
+            "label": "km_driven",
+            "value": 18078.436626719245,
+            "unit": "INR"
+          },
+          {
+            "label": "mileage",
+            "value": 8310.085103855476,
+            "unit": "INR"
+          },
+          {
+            "label": "engine",
+            "value": 51188.54611762333,
+            "unit": "INR"
+          },
+          {
+            "label": "max_power",
+            "value": 358699.70498149644,
+            "unit": "INR"
+          },
+          {
+            "label": "seats",
+            "value": 1211.3470222780888,
+            "unit": "INR"
+          },
+          {
+            "label": "seller_type",
+            "value": 2146.3383268984653,
+            "unit": "INR"
+          },
+          {
+            "label": "fuel_type",
+            "value": 1684.151494865906,
+            "unit": "INR"
+          },
+          {
+            "label": "transmission_type",
+            "value": 4824.973821944801,
+            "unit": "INR"
+          }
+        ]
+      }
+    ]
+  },
+  "interval": {
+    "schema_version": 1,
+    "model_sha256": "a23c92b0587a8dbd90b3b17ae9ffbdb0e83e07ec919b0ecf59973e358af10a45",
+    "protocol": "internal_grouped_holdout",
+    "dataset": "CarDekho listing snapshot",
+    "target": "Advertised used-car prices in INR",
+    "training_samples": 8356,
+    "evaluation_samples": 2284,
+    "limitations": [
+      "Internal grouped holdout of archived listings.",
+      "Completed-transaction accuracy is unverified.",
+      "Electric vehicles excluded from this candidate.",
+      "Observed coverage above INR 15 lakh was 37.0% and 53.2% for the nominal 90% and 95% bands."
+    ],
+    "model_version": "listings-a23c92b0587a-conformal",
+    "metrics": [
+      {
+        "label": "90% interval empirical coverage",
+        "value": 90.98073555166376,
+        "unit": "%"
+      },
+      {
+        "label": "90% interval complete group coverage",
+        "value": 90.4240114340162,
+        "unit": "%"
+      },
+      {
+        "label": "90% interval mean width",
+        "value": 410091.18005177437,
+        "unit": "INR"
+      },
+      {
+        "label": "90% interval median width",
+        "value": 412295.9623015877,
+        "unit": "INR"
+      },
+      {
+        "label": "95% interval empirical coverage",
+        "value": 95.09632224168126,
+        "unit": "%"
+      },
+      {
+        "label": "95% interval complete group coverage",
+        "value": 94.75940924249643,
+        "unit": "%"
+      },
+      {
+        "label": "95% interval mean width",
+        "value": 675577.5577927091,
+        "unit": "INR"
+      },
+      {
+        "label": "95% interval median width",
+        "value": 691992.75974026,
+        "unit": "INR"
+      }
+    ],
+    "charts": [
+      {
+        "title": "90% interval coverage by price band",
+        "points": [
+          {
+            "label": "Under 3.5 lakh",
+            "value": 99.38398357289527,
+            "unit": "%"
+          },
+          {
+            "label": "3.5 to 7 lakh",
+            "value": 98.72922776148583,
+            "unit": "%"
+          },
+          {
+            "label": "7 to 15 lakh",
+            "value": 86.522462562396,
+            "unit": "%"
+          },
+          {
+            "label": "Above 15 lakh",
+            "value": 36.99421965317919,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "title": "95% interval coverage by price band",
+        "points": [
+          {
+            "label": "Under 3.5 lakh",
+            "value": 100.0,
+            "unit": "%"
+          },
+          {
+            "label": "3.5 to 7 lakh",
+            "value": 99.51124144672532,
+            "unit": "%"
+          },
+          {
+            "label": "7 to 15 lakh",
+            "value": 95.6738768718802,
+            "unit": "%"
+          },
+          {
+            "label": "Above 15 lakh",
+            "value": 53.179190751445084,
+            "unit": "%"
+          }
+        ]
+      }
+    ]
+  }
+}

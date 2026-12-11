@@ -18,6 +18,8 @@ def test_model_intelligence_uses_only_matching_aggregate_evidence(client, monkey
     assert initial['price']['status']['version'] == MODEL_VERSION
     assert initial['price']['dataset']['observations'] == 15411
     assert initial['price']['evaluation'] is None
+    assert initial['research']['price']['evaluation_samples'] == 2284
+    assert initial['research']['price']['model_sha256'] != initial['price']['status']['checksum']
     artifact = tmp_path / 'price.json'
     fixture = dict(schema_version=1, model_version=MODEL_VERSION, model_sha256='0' * 64,
                    protocol='independent_holdout', dataset='Test fixture', target='Test fixture',
