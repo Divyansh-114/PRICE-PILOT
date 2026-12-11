@@ -3,6 +3,7 @@ from io import BytesIO
 import logging
 from typing import Annotated
 
+import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Response, UploadFile
 from PIL import Image, ImageOps, UnidentifiedImageError
 from sqlalchemy import delete, func, select, text
@@ -256,10 +257,10 @@ def recommend(data: schemas.Recommend, request: Request):
     return require(request.app.state.recommendation).recommend(data)
 
 
-@router.post("/depreciation/predict", response_model=schemas.ForecastResult)
+@router.post("/depreciation/predict", response_model=schemas.ForecastResult, response_model_exclude_none=True)
 def forecast(data: schemas.ForecastRequest, request: Request):
     rate(request, "forecast", 16)
-    return require(request.app.state.forecast).forecast(data)
+    return validate(require(request.app.state.forecast).forecast, data)
 
 
 def decode_image(contents: bytes, content_type: str):
@@ -328,9 +329,15 @@ def chat(data: schemas.ChatRequest, request: Request, db: DB):
     db.rollback()
     try:
         answer = provider.answer(messages, assistant_tools(state.price, state.explanation, state.recommendation, state.config))
+    except httpx.HTTPStatusError as error:
+        code = error.response.status_code
+        LOG.warning("Assistant upstream HTTP status: %s", code)
+        if code == 429:
+            raise HTTPException(429, "The assistant’s capacity is temporarily exhausted. Try again later.") from None
+        raise HTTPException(502, "The assistant provider is temporarily unavailable.") from None
     except Exception as error:
-        LOG.exception("Assistant provider failed")
-        raise HTTPException(502, "The assistant provider is temporarily unavailable.") from error
+        LOG.warning("Assistant provider failed: %s", type(error).__name__)
+        raise HTTPException(502, "The assistant provider is temporarily unavailable.") from None
     if session is None:
         session = ChatSession(user_id=user.id)
         db.add(session)

@@ -10,10 +10,10 @@
 | Recommendations | Rules filter and rank historical CarDekho examples. Results are historical observations. |
 | Market insights | Historical prices, age, distance, fuel, transmission, seller and model distributions. Listing dates and source update date are unavailable. |
 | EMI and ownership | Available with zero-interest EMI, amortization, two-vehicle ownership comparison and configurable assumptions. |
-| Depreciation | Provider contract, selection, chart and table are implemented. The production model is pending. |
-| Damage detection | Photo preparation, upload, validation and overlay are implemented. Real detection awaits the user's production model. |
-| Calibrated prediction intervals | Service contract and report display are implemented. Independent calibration data and a validated interval provider are pending. |
-| Buying assistant | Chat UI, account history, controlled service calls and provider interface are implemented. A backend provider endpoint, model and credentials are required. |
+| Depreciation | The built-in age-and-mileage scenario uses the original price model when configured. A time-dependent forecast requires dated sales data. |
+| Damage detection | Photo upload, overlay, and a CPU ONNX adapter are implemented. Detection requires an approved, validated bundle. |
+| Calibrated prediction intervals | A split-conformal adapter and a Colab calibration notebook are ready. Production intervals need independent calibration and evaluation sales. |
+| Buying assistant | The signed-in assistant supports free hosted Gemma when configured. The app validates tool calls and shows the results separately. |
 | Production rollout | Dockerfiles, Compose, migrations, GitHub Actions, Render and Vercel configuration are in the repository. The backend build includes the model and dataset. Hosted deployment requires the selected accounts and credentials. |
 
 The API exposes model state and version at `/api/v1/models/status`. Forecast, damage and chat test fixtures are confined to tests. The market and recommendations are backed by the supplied data even when a future model is unavailable.

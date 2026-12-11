@@ -12,6 +12,8 @@ from sqlalchemy.exc import OperationalError
 from .api import router
 from .config import ROOT, Settings, settings
 from .database import MarketMetadata, ModelMetadata, make_database
+from .forecast import AgeMileageScenario
+from .gemma import GEMMA_API_URL, HOSTED_MODELS, GemmaChat
 from .market import HistoricalMarket, RulesRecommender
 from .pricing import PriceProvider
 from .providers import OpenAICompatible, TreeExplanation, Unavailable, provider
@@ -68,10 +70,19 @@ def create_app(config: Settings | None = None):
             unavailable_data = Unavailable("The historical dataset is unavailable.", "error")
             state.market = provider(config.market_adapter, config, HistoricalMarket(data, config.dataset_updated) if data is not None else unavailable_data)
             state.recommendation = provider(config.recommendation_adapter, config, RulesRecommender(data) if data is not None else unavailable_data)
-            state.forecast = provider(config.forecast_adapter, config, Unavailable("Depreciation forecasting model is not integrated yet."))
+            state.forecast = (
+                AgeMileageScenario(state.original_price) if config.forecast_adapter == "age-mileage"
+                else provider(config.forecast_adapter, config, Unavailable("Depreciation forecasting model is not integrated yet."))
+            )
             state.damage = provider(config.damage_adapter, config, Unavailable("Damage detection model is not integrated yet."))
             state.interval = provider(config.interval_adapter, config, Unavailable("Calibrated prediction interval is unavailable."))
-            chat = OpenAICompatible(config) if all((config.llm_url, config.llm_key, config.llm_model)) else Unavailable("The AI assistant is unavailable until a language model provider is configured.")
+            chat = Unavailable("The AI assistant is unavailable until a language model provider is configured.")
+            if all((config.llm_url, config.llm_key, config.llm_model)):
+                if config.llm_url.rstrip("/") == GEMMA_API_URL:
+                    chat = (GemmaChat(config) if config.llm_model in HOSTED_MODELS
+                            else Unavailable("The configured Google model is outside the free hosted Gemma allowlist.", "error"))
+                else:
+                    chat = OpenAICompatible(config)
             state.chat = provider(config.llm_adapter, config, chat)
             # Function workers start concurrently and can serve guests during a
             # database outage. Migrations and metadata writes stay off their cold path.

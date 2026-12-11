@@ -102,6 +102,7 @@ class ForecastPoint(Schema):
 class ForecastResult(Schema):
     points: list[ForecastPoint] = Field(min_length=1, max_length=11)
     model_version: Text
+    method: Literal["age_mileage_scenario"] | None = None
 
 
 class Detection(Schema):

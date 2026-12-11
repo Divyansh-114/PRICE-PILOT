@@ -36,11 +36,17 @@ The Pydantic request and response classes live in `backend/app/schemas.py` and t
 
 Use the exact feature schema, scale and ordering from your training pipeline. Pass calendar year and annual distance through the trained transform. Forecast results are absolute resale prices in INR. Reject out-of-domain rows and verify horizons, output dates and currency in integration tests.
 
-For intervals, partition training, calibration and evaluation data independently. Calibrate residuals against the deployed price model or use held-out conformalized quantiles. Version the original price model and calibration artifacts together. Verify empirical coverage overall and on relevant vehicle subsets before enabling the provider.
+Set `PILOT_FORECAST_ADAPTER=age-mileage` to use the existing forest for an age-and-mileage resale scenario. It holds the other features constant, includes the current estimate as its first point, and evaluates the same historical model at each added year and kilometer increment. The public response identifies the method as `age_mileage_scenario`. The original records have no sale dates, so a time-dependent forecast still requires dated sales and out-of-time evaluation.
+
+For intervals, open [the calibration notebook in Colab](https://colab.research.google.com/github/Divyansh-114/PRICE-PILOT/blob/main/notebooks/price_interval_calibration.ipynb). Supply two private, independent sets of completed sales that were excluded from the original model's training data. The notebook runs inference and exports the residual quantile, the original model checksum, and measured held-out coverage. Review coverage for the intended market and vehicle segments. Install the approved metadata as `ml_models/uncertainty/calibration.json` and enable `PILOT_INTERVAL_ADAPTER=backend.app.calibrated_interval:create` on Vercel. Include the exact artifact in the function bundle and keep the source sale records private. The adapter refuses a calibration made for a different price model.
 
 ### Damage
 
 The HTTP route accepts up to four still JPEG, PNG or WebP images, at 6 MiB per file. It validates dimensions, verifies the file, and passes an in-memory, EXIF-corrected RGB image. Apply the model's resizing, letterboxing and normalization inside the adapter. Invert any coordinate transform before returning each `[x1, y1, x2, y2]` box in source pixels. Include severity only when the model supports it. Test mixed file sizes, rotation and edge-aligned boxes.
+
+The included ONNX adapter expects `ml_models/damage/model.onnx` and `ml_models/damage/manifest.json`. Its input is one square RGB tensor in float32 NCHW order, letterboxed in gray and scaled to `[0,1]`. Its single output is `[N,6]` or `[1,N,6]` after NMS, with normalized `x1,y1,x2,y2,confidence,class_id` in the letterboxed image. Class IDs are zero-based. The manifest contains `schema_version` (currently `1`), `version`, `sha256`, `labels` in class order, `input_size`, and `confidence_threshold`. Supply a trusted, appropriately licensed artifact with evaluation results and verify that it works with the pinned CPU ONNX Runtime before enabling `PILOT_DAMAGE_ADAPTER=backend.app.onnx_damage:create`. Add the approved artifact files and runtime to the function bundle only after checking the deployment limits.
+
+CarDD is a potential evaluation source subject to the authors' consent and license. A mirror or source-code license cannot establish rights to distribute the dataset or deploy its weights. [CarDD project and licensing form](https://cardd-ustc.github.io/)
 
 ### Historical data and recommendations
 
@@ -49,6 +55,8 @@ The standard providers in `backend/app/market.py` are working examples. A replac
 ### Assistant
 
 Set `PILOT_LLM_URL` to the trusted provider's API base including `/v1` where required. Model and credentials are read only by the backend. The built-in adapter restricts calls to declared service tools, validates tool inputs via Pydantic and returns service results separately from generated guidance. Test unavailable providers, missing inputs, timeouts and rejected tool requests. Keep account data out of custom provider calls except for the messages required for a response.
+
+For free hosted Gemma, use `PILOT_LLM_URL=https://generativelanguage.googleapis.com/v1beta`, `PILOT_LLM_MODEL=gemma-4-31b-it`, and the existing sensitive `PILOT_LLM_KEY`. The native adapter makes one request per chat turn, limits response length, and executes only declared application functions. It sends chat text to Google, so keep personal and confidential information out of prompts. Quota exhaustion returns HTTP 429. [Hosted Gemma API](https://gemma.ai/deployment/gemini-api/) · [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing)
 
 ## Example adapter factory
 

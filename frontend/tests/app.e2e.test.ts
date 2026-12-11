@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 
 const guestOnly = process.env.PILOT_E2E_GUEST_ONLY === 'true'
+const liveProviders = process.env.PILOT_E2E_LIVE_PROVIDERS === 'true'
 
 test('landing, dashboard, tool search and 404 are reachable', async ({page},info) => {
   await page.goto('/')
@@ -27,8 +28,8 @@ test('mobile navigation and tablet valuation layout fit the viewport', async ({p
   await page.goto('/app')
   await page.getByRole('button',{name:'Open navigation'}).click()
   await page.getByRole('link',{name:'Depreciation',exact:true}).first().click()
-  await expect(page.getByText('Depreciation forecasting model is not integrated yet.',{exact:true})).toBeVisible()
-  await expect(page.getByRole('button',{name:'Generate forecast'})).toBeDisabled()
+  await expect(page.getByRole('heading',{name:/Depreciation (scenario|forecast)/,level:1})).toBeVisible()
+  await expect(page.getByRole('button',{name:/Run scenario|Generate forecast/})).toBeDisabled()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   await page.screenshot({path:info.outputPath('mobile.png')})
   await page.setViewportSize({width:768,height:1024})
@@ -100,8 +101,6 @@ test('real guest valuation, SHAP, PDF and model status', async ({page,request}) 
   expect(status.ok()).toBeTruthy()
   expect(await status.json()).toMatchObject({
     price: { state:'available' }, explanation: { state:'available' },
-    forecast: { state:'not_configured' }, damage: { state:'not_configured' },
-    interval: { state:'not_configured' }, chat: { state:'not_configured' },
   })
 
   await page.goto('/app/predict')
@@ -153,6 +152,42 @@ test('guest comparisons, recommendations, market charts, deal and ownership run'
   await page.goto('/app/ownership')
   await page.getByRole('button',{name:'Estimate ownership cost'}).click()
   await expect(page.getByText('Total ownership cost')).toBeVisible()
+})
+
+test('the deployed age and mileage scenario shows a chart and yearly results', async ({page}) => {
+  test.skip(!liveProviders, 'Run against a deployment with the age and mileage scenario enabled.')
+  await page.goto('/app/depreciation')
+  await expect(page.getByRole('heading',{name:'Depreciation scenario',exact:true})).toBeVisible()
+  await page.getByRole('combobox',{name:'Vehicle',exact:true}).selectOption('0')
+  await page.getByLabel('Forecast horizon (years)').fill('2')
+  const response=page.waitForResponse(reply=>reply.url().endsWith('/api/v1/depreciation/predict'))
+  await page.getByRole('button',{name:'Run scenario'}).click()
+  const result=await(await response).json()
+  expect(result.method).toBe('age_mileage_scenario')
+  expect(result.points).toHaveLength(3)
+  await expect(page.getByRole('table').getByRole('row')).toHaveCount(4)
+  await expect(page.locator('.recharts-line').first()).toBeVisible()
+})
+
+test('the deployed buying assistant returns a verified loan calculation', async ({page}) => {
+  test.skip(!liveProviders||guestOnly, 'Run against a deployment with signed-in hosted chat enabled.')
+  await page.goto('/register')
+  await page.getByLabel('Name',{exact:true}).fill('QA Driver')
+  await page.getByLabel('Email',{exact:true}).fill('assistant-'+randomUUID()+'@example.test')
+  await page.getByLabel('Password',{exact:true}).fill(randomUUID()+'-QA')
+  await page.getByRole('button',{name:'Create account'}).click()
+  await expect(page).toHaveURL(/\/app$/)
+  await page.goto('/app/assistant')
+  await page.getByRole('textbox',{name:'Ask about a vehicle'}).fill('Calculate the EMI for a car costing 660000 INR, a down payment of 60000 INR, 0% annual interest, for 60 months.')
+  const response=page.waitForResponse(reply=>reply.url().endsWith('/api/v1/chat')&&reply.request().method()==='POST')
+  await page.getByRole('button',{name:'Send message'}).click()
+  const reply=await response
+  expect(reply.ok(),await reply.text()).toBeTruthy()
+  expect(await reply.json()).toMatchObject({
+    model_version:'gemma-4-31b-it',
+    results:expect.arrayContaining([expect.objectContaining({tool:'loan_emi',data:expect.objectContaining({ monthly:10000 })})]),
+  })
+  await expect(page.getByText('loan emi',{exact:true})).toBeVisible()
 })
 
 test('API errors have a working retry action', async ({page}) => {

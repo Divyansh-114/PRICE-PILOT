@@ -124,6 +124,12 @@ def require(provider_instance):
     return provider_instance
 
 
+def guidance_text(content, results):
+    if not content or re.search(r"[0-9₹$€£]", content):
+        content = "See the application results below." if results else "Enter the car specifications or calculation inputs you want to review."
+    return content[:4500]
+
+
 class OpenAICompatible:
     """Call a configured Chat Completions endpoint with a bounded service allowlist."""
 
@@ -162,9 +168,7 @@ class OpenAICompatible:
                 calls = message.get("tool_calls") or []
                 if not calls or round_number == 2:
                     content = (message.get("content") or "").strip()
-                    if not content or re.search(r"[0-9₹$€£]", content):
-                        content = "See the application results below." if results else "Enter the car specifications or calculation inputs you want to review."
-                    return {"message": content[:4500], "results": results, "model_version": self.version}
+                    return {"message": guidance_text(content, results), "results": results, "model_version": self.version}
                 calls = calls[:3]
                 messages.append({"role": "assistant", "content": message.get("content"), "tool_calls": calls})
                 for call in calls:
