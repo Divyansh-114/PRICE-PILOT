@@ -329,6 +329,9 @@ def chat(data: schemas.ChatRequest, request: Request, db: DB):
     db.rollback()
     try:
         answer = provider.answer(messages, assistant_tools(state.price, state.explanation, state.recommendation, state.config))
+    except httpx.TimeoutException:
+        LOG.warning("Assistant upstream request timed out")
+        raise HTTPException(504, "The assistant took too long to respond. Try again in a moment.") from None
     except httpx.HTTPStatusError as error:
         code = error.response.status_code
         LOG.warning("Assistant upstream HTTP status: %s", code)

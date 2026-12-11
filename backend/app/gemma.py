@@ -42,7 +42,7 @@ class GemmaChat:
             "tools": [{"functionDeclarations": declarations}],
             "generationConfig": {"maxOutputTokens": 600, "thinkingConfig": {"thinkingLevel": "MINIMAL"}},
         }
-        with httpx.Client(timeout=httpx.Timeout(18, connect=5), follow_redirects=False) as client:
+        with httpx.Client(timeout=httpx.Timeout(42, connect=5), follow_redirects=False) as client:
             response = client.post(self.url, headers={"x-goog-api-key": self.key}, json=payload)
             response.raise_for_status()
 
