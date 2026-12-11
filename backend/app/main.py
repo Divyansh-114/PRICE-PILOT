@@ -1,5 +1,7 @@
 from contextlib import asynccontextmanager
 import logging
+import os
+import re
 
 from alembic import command
 from alembic.config import Config
@@ -25,8 +27,9 @@ MAX_REQUEST_BYTES = 25 * 1024 * 1024
 
 
 class BodyLimit:
-    def __init__(self, app):
+    def __init__(self, app, limit):
         self.app = app
+        self.limit = limit
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -41,7 +44,7 @@ class BodyLimit:
                 raise HTTPException(413, "Request exceeds the size limit.")
             return message
 
-        limit = MAX_REQUEST_BYTES if scope["path"] == "/api/v1/damage/detect" else 128 * 1024
+        limit = self.limit
         length = dict(scope["headers"]).get(b"content-length", b"0")
         if length.isdigit() and int(length) > limit:
             return await JSONResponse({"detail": "Request exceeds the size limit."}, 413)(scope, receive, send)
@@ -51,6 +54,12 @@ class BodyLimit:
 def create_app(config: Settings | None = None):
     config = config or settings()
     config.validate_runtime()
+    local_damage = config.environment != "production" and bool(config.damage_adapter)
+    request_limit = MAX_REQUEST_BYTES if local_damage else 128 * 1024
+    deployment_host = os.environ.get("VERCEL_URL", "")
+    allowed_origins = list(config.origins)
+    if config.serverless and re.fullmatch(r"[a-z0-9][a-z0-9-]{1,100}\.vercel\.app", deployment_host):
+        allowed_origins.append(f"https://{deployment_host}")
 
     @asynccontextmanager
     async def lifespan(application: FastAPI):
@@ -80,7 +89,8 @@ def create_app(config: Settings | None = None):
                 AgeMileageScenario(state.original_price) if config.forecast_adapter == "age-mileage"
                 else provider(config.forecast_adapter, config, Unavailable("Depreciation forecasting model is not integrated yet."))
             )
-            state.damage = provider(config.damage_adapter, config, Unavailable("Damage detection needs a licensed and validated detector bundle."))
+            deferred_damage = Unavailable("Vehicle damage detection is deferred.", "deferred")
+            state.damage = provider(config.damage_adapter, config, deferred_damage) if local_damage else deferred_damage
             state.interval = provider(config.interval_adapter, config, default_intervals(state.price))
             chat = Unavailable("The AI assistant is unavailable until a language model provider is configured.")
             if all((config.llm_url, config.llm_key, config.llm_model)):
@@ -103,7 +113,7 @@ def create_app(config: Settings | None = None):
             engine.dispose()
 
     application = FastAPI(title="PRICE-PILOT 2.0 API", version="2.0.0", lifespan=lifespan,
-                          max_body_size=MAX_REQUEST_BYTES)
+                          max_body_size=request_limit)
     application.state.config = config
     application.state.limiter = RateLimiter()
 
@@ -112,7 +122,7 @@ def create_app(config: Settings | None = None):
         path = request.url.path
         if request.method in {"POST", "PATCH", "PUT", "DELETE"}:
             origin = request.headers.get("origin")
-            if (origin and origin not in config.origins) or request.headers.get("sec-fetch-site") == "cross-site" and not origin:
+            if (origin and origin not in allowed_origins) or request.headers.get("sec-fetch-site") == "cross-site" and not origin:
                 return JSONResponse({"detail": "Request origin is not allowed."}, 403)
         if config.guest_only and (path == "/api/v1/auth" or path.startswith("/api/v1/auth/")):
             signed_out = path == "/api/v1/auth/me" and request.method == "GET"
@@ -137,12 +147,16 @@ def create_app(config: Settings | None = None):
 
     @application.exception_handler(Exception)
     async def unexpected_error(request, error):
-        LOG.error("Unhandled API error", exc_info=(type(error), error, error.__traceback__))
+        LOG.error("Unhandled API error: %s", type(error).__name__)
         return JSONResponse({"detail": "A service error occurred. Try again shortly."}, 500)
 
-    application.add_middleware(BodyLimit)
-    application.add_middleware(CORSMiddleware, allow_origins=config.origins, allow_credentials=True,
+    application.add_middleware(BodyLimit, limit=request_limit)
+    application.add_middleware(CORSMiddleware, allow_origins=allowed_origins, allow_credentials=True,
                                allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["Content-Type"])
+    if local_damage:
+        from .future_damage import router as local_damage_router
+
+        application.include_router(local_damage_router, prefix="/api/v1")
     application.include_router(router, prefix="/api/v1")
     return application
 

@@ -59,9 +59,8 @@ def report(result):
     label(56, 642, f"{vehicle['fuel_type']}  /  {vehicle['transmission_type']}  /  {vehicle['vehicle_age']} years", 10, MUTED)
     label(56, 600, money(result["price"]), 27, VIOLET)
     intervals = result.get("intervals") or ([result["interval"]] if result.get("interval") else [])
-    label(310, 626, "Prediction interval", 10, MUTED)
-    if not intervals:
-        label(310, 608, "Calibrated interval unavailable", 10)
+    if intervals:
+        label(310, 626, "Prediction interval", 10, MUTED)
     for index, interval in enumerate(intervals[:2]):
         label(310, 609 - index * 15,
               f"{interval['coverage']:.0%}: {money(interval['lower'])} to {money(interval['upper'])}", 9)

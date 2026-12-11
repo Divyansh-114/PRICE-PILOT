@@ -1,0 +1,41 @@
+# PRICE-PILOT 2.0 release verification
+
+[Production application](https://price-pilot-2.vercel.app/app) · [Model Intelligence](https://price-pilot-2.vercel.app/app/models) · [GitHub](https://github.com/Divyansh-114/PRICE-PILOT) · [Technical PDF](reports/PRICE_PILOT_COMPLETE_ML_REPORT.pdf)
+
+## Production decision
+
+The active estimator remains the checksum-verified Random Forest `rf-974b04dbcc49`, trained on archived CarDekho records with advertised Indian used-car prices in INR. Tree SHAP explains active-model estimates. Independent completed-sale errors for the original pickle are unavailable. The research candidate is a separate model version and has no activation in the new frontend or production configuration. Previous verified rollback deployment ID is `dpl_3rigBLrWxJeCUb62Yvi4mVd92dKh`.
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Candidate archive and pipeline | Completed and verified | Exact Colab ZIP and model hashes, manifest, features and version; compatibility and EV rejection checked in an isolated venv. |
+| New model release | Completed with documented limitations | Original forest kept as champion; candidate only covers advertised listings, lacks independent comparison and excludes EVs. |
+| Uncertainty | Deferred intentionally | 90%/95% row coverage fell to 37.0%/53.2% above INR 15 lakh. No unreviewed bands appear on normal valuations or PDFs. |
+| Additional interval evaluation | Blocked by an external dependency | Fresh authorized dated listings with independent vehicle groups are required. The Colab protocol has predefined thresholds. |
+| Damage detection | Deferred intentionally | Public page and claims removed in the release candidate. Future code and contract documented separately. |
+| Dated market and resale forecasts | Blocked by an external dependency | Public data reviewed lack verified dated completed sales. The existing age-and-mileage scenario remains available. |
+| Paid services | Not applicable | The release uses existing free hosting and the hosted free-tier assistant. |
+
+## Research results
+
+The Colab study evaluated ten candidates with grouped training folds and separate validation, calibration and test groups. Random Forest was selected on validation MAE. Three shortlisted candidates were measured on an internal holdout of 2,284 listings. The reported values apply to that archived study only.
+
+| Candidate | Validation MAE (INR) | Test MAE (INR) | p95 one-row CPU (ms) | Artifact (MiB) |
+| --- | ---: | ---: | ---: | ---: |
+| Random Forest | 104,789 | 105,559 | 30.02 | 4.44 |
+| Extra Trees | 105,271 | 97,921 | 20.98 | 5.74 |
+| Histogram boosting | 106,871 | 101,158 | 15.74 | 0.22 |
+
+Validation-selected forest R² was 0.9096, RMSE INR 258,161 and median AE INR 54,140. The observed Colab process RSS was 376.3 MiB after model evaluation. The isolated compatibility check used Python 3.11 and Scikit-learn 1.9.0, with median one-row adapter latency about 12.8 ms on this machine. Neither measurement represents Vercel memory or cold-start latency. [Full metrics](reports/MODEL_METRICS.csv) · [Dataset audit and alternatives](reports/DATASET_ANALYSIS_REPORT.md) · [Interval analysis](reports/PREDICTION_INTERVAL_REPORT.md)
+
+## Security and operations
+
+The review covers request sizes, strict write origins, cookie settings, Argon2id, user-scoped account queries, RLS migrations, database connection handling, and assistant schema validation. A targeted history scan found no matches for the seven common credential patterns checked. npm and Python advisory audits reported zero known vulnerabilities in the scanned frontend and Python installation. Rate limits are per worker and hosted LLM failures remain possible. The database URL and provider key are sensitive backend variables.
+
+## Release checkpoints
+
+Staged and public production verification results will be recorded after those checks run. A local build or successful archive load cannot establish a live result. [Deployment runbook](docs/DEPLOYMENT.md)
+
+## Handoff
+
+[Learning guide](docs/AI_ML_LEARNING_GUIDE.md) · [Interview preparation](docs/INTERVIEW_PREPARATION.md) · [Hosted Colab notebooks](notebooks/) · [Future detector integration](FUTURE_DAMAGE_DETECTION_INTEGRATION.md) · [Restoration](RESTORE_PROJECT.md) · [Backup verification](BACKUP_VERIFICATION.md)

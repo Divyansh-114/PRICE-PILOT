@@ -17,3 +17,5 @@
 | Production rollout | Dockerfiles, Compose, migrations, GitHub Actions, Render and Vercel configuration are in the repository. The backend build includes the model and dataset. Hosted deployment requires the selected accounts and credentials. |
 
 The API exposes model state and version at `/api/v1/models/status`. Forecast, damage and chat test fixtures are confined to tests. The market and recommendations are backed by the supplied data even when a future model is unavailable.
+
+Car damage detection is deferred. Its adapters and upload contract are retained for future work. [Integration guide](../FUTURE_DAMAGE_DETECTION_INTEGRATION.md)

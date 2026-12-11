@@ -1,10 +1,8 @@
-from io import BytesIO
 from uuid import uuid4
 
 import pytest
-from PIL import Image
 
-from app.schemas import DamageResult, Detection, ForecastPoint, ForecastResult, Interval
+from app.schemas import ForecastPoint, ForecastResult, Interval
 from conftest import VEHICLE
 
 API = "/api/v1"
@@ -109,15 +107,6 @@ class ForecastFixture:
         return ForecastResult(model_version="test-only", points=[ForecastPoint(year=2027, value=request.annual_km)])
 
 
-class DamageFixture:
-    def status(self):
-        return {"state": "available", "version": "test-only"}
-
-    def detect(self, image):
-        return DamageResult(width=image.width, height=image.height, model_version="test-only",
-            detections=[Detection(label="fixture", box=(1, 1, 10, 10), confidence=0.8, severity="fixture")])
-
-
 class IntervalFixture:
     def status(self):
         return {"state": "available", "version": "test-only"}
@@ -140,27 +129,20 @@ def test_provider_absence_and_adapter_contracts(client, monkeypatch):
     state = client.app.state
     status = client.get(API + "/models/status").json()
     assert status["forecast"]["state"] == "not_configured"
+    assert status["damage"]["state"] == "deferred"
+    assert "damage" not in client.get(API + "/models/intelligence").json()
+    assert API + "/damage/detect" not in client.get("/openapi.json").json()["paths"]
     data = {"vehicle": VEHICLE, "years": 2, "annual_km": 10000}
     result = client.post(API + "/depreciation/predict", json=data)
     assert result.status_code == 503
     assert result.json()["detail"] == "Depreciation forecasting model is not integrated yet."
-    photos = BytesIO()
-    Image.new("RGB", (20, 20)).save(photos, format="PNG")
-    payload = [("files", ("car.png", photos.getvalue(), "image/png"))]
-    assert client.post(API + "/damage/detect", files=payload).status_code == 503
+    assert client.post(API + "/damage/detect").status_code == 503
     credentials = register(client, "Assistant Driver")
     assert client.post(API + "/chat", json={"message": "How much monthly?"}).status_code == 503
 
     monkeypatch.setitem(state._state, "forecast", ForecastFixture())
-    monkeypatch.setitem(state._state, "damage", DamageFixture())
     monkeypatch.setitem(state._state, "chat", ChatFixture())
     assert client.post(API + "/depreciation/predict", json=data).json()["points"][0]["value"] == 10000
-    result = client.post(API + "/damage/detect", files=payload)
-    assert result.status_code == 200, result.text
-    assert result.json()[0]["detections"][0]["box"] == [1, 1, 10, 10]
-    assert client.post(API + "/damage/detect", files=[("files", ("fake.png", b"bad", "image/png"))]).status_code == 422
-    assert client.post(API + "/damage/detect", files=[("files", ("large.png", b"0"*(6*1024*1024+1), "image/png"))]).status_code == 413
-    assert client.post(API + "/damage/detect", files=payload*5).status_code == 422
     chat = client.post(API + "/chat", json={"message": "How much monthly?"})
     assert chat.status_code == 200, chat.text
     assert chat.json()["results"][0]["data"]["monthly"] == 10000

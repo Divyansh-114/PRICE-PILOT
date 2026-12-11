@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "production_version": "rf-974b04dbcc49",
+  "tracked": [
+    {
+      "path": "original_ml/cardekho_imputated.csv",
+      "sha256": "72481e7f9dbe00166742504d68fa5be466a0f271271c536316e1bf1af96a38b0"
+    },
+    {
+      "path": "original_ml/random_forest_model.pkl.gz",
+      "sha256": "3358e171b24190a299a82c0c3ee23b3bc2d25c177db8aba1c5d808fa9a9e2733",
+      "uncompressed_sha256": "974b04dbcc4990d8edc55cd49717ffe708d5b44540327ae21c7558208c4b9105"
+    }
+  ],
+  "research": {
+    "version": "listings-a23c92b0587a",
+    "target": "advertised_price_inr",
+    "source": "Google Colab CPU export",
+    "zip_sha256": "4c8388c38e309ff8c026d03c19196a050b93716d5798d58df9313b52eba78685",
+    "members": {
+      "comparison.json": "d4c707bbf8c2b11380a0bdbf3d9e6c4d9cefef27b645c422a608f10b258ed71d",
+      "dataset_audit.json": "8c2b4089ebe35e0f82b360c19756dd1d13ef6bf6ba19d12ca905bdf96fe1971c",
+      "feature_schema.json": "2fdec8132b1e0c8a8edb3894492ae7317389832da04bebcc1a717b2ccd054f7c",
+      "figures/correlation_heatmap.png": "4976447c3f4e34b3da618a42ab87fd8adb39a89922c8ceb39f23243e0500df6a",
+      "figures/coverage_by_price.png": "001871da89c84bbb704e516c0b6c919333d745efeda49cefe46662f1a1f7bab0",
+      "figures/feature_and_target_distributions.png": "69a1a680f754d0690ec66e49781d296868efca86c335ecbf13da06d9c4058676",
+      "figures/heldout_predictions_and_residuals.png": "b04b11b6af748e006b0dde538c5ed38563de1868cb18dba82d9dbe8363f1b5a6",
+      "figures/learning_curve_and_importance.png": "4020bbc071f7991ba14bfec84997d9dced0db3fc06f4e0f5c097ef5da9974b38",
+      "figures/missing_values.png": "3d9ccb00b16b5585b47ac602ef6fc5f9f7176f5d76604b277187adc57f511918",
+      "figures/model_comparison_and_cv.png": "27fdce8a374f5841c01604d77a8a10ed18ba6f6a8f8bd02e0de0e816f137c7dd",
+      "figures/segment_error_distributions.png": "436c8c1a6b67cf16c8db8a0adf23146f17f636847476a654e7692bbf23f84586",
+      "figures/shap_summary.png": "90ecddf46c62ea03f03e754566c927d40b0fd0f7fde956e61c610240b19ffe25",
+      "figures/shap_waterfall.png": "d74626a41dc5891890977319bedc8a9299c2bb97c557257973b62c028bee940b",
+      "ml_models/evaluation/interval.json": "1f310a4aea569e85403eaecd9c0b7d6d5c67c9df913d7d309c2bd9327b4a62da",
+      "ml_models/evaluation/price.json": "5fef33b0ad948e3c04d2369d693e204ac7bfe11244ba03f297cf6962b632a037",
+      "ml_models/price/calibration.json": "b099afad913b11ce278fe8defc3f89e17253c348811c75afb55ecb94112e62c9",
+      "ml_models/price/manifest.json": "0979f6e7fcfea5dc40363af07e9b8e35cdd8d96abed4d863fe81ca3ff4ae8f6c",
+      "ml_models/price/model.joblib": "a23c92b0587a8dbd90b3b17ae9ffbdb0e83e07ec919b0ecf59973e358af10a45",
+      "MODEL_METRICS.csv": "d2c10a102ac4b2d85d2063efca830bb0fa215bb00fd0bbc7718ffd0acf9235b4",
+      "MODEL_METRICS.json": "d4c707bbf8c2b11380a0bdbf3d9e6c4d9cefef27b645c422a608f10b258ed71d",
+      "selection.json": "2e953d0429fc22079b9470a99c3d2e153f2d1449594206a209757b2929f70f45"
+    },
+    "private_repository": "https://github.com/Divyansh-114/price-pilot-artifact-backup",
+    "backup_commit": "f5c194cfc31b41c98839f7d85273d4228df6f3ed"
+  }
+}

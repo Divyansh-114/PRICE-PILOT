@@ -61,7 +61,7 @@ export type Options = {
   bounds: Record<string, { min: number; max: number }>;
 }
 export type Point = { name: string; value: number; count?: number }
-export type Status = { state: 'available'|'not_configured'|'loading'|'error'; message?: string; version?: string; method?: 'age_mileage_scenario' }
+export type Status = { checksum?: string; state: 'available'|'not_configured'|'deferred'|'loading'|'error'; message?: string; version?: string; method?: 'age_mileage_scenario' }
 export type User = { id: number; email: string; name: string; theme: Theme }
 export type Theme = 'light'|'dark'|'system'
 export type Deal = {

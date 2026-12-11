@@ -21,7 +21,6 @@ const ModelsPage = page(() => import('./models').then(module => module.ModelsPag
 const OwnershipPage = page(() => import('./tools').then(module => module.OwnershipPage))
 const Recommendations = page(() => import('./tools').then(module => module.Recommendations))
 const Assistant = page(() => import('./provider-pages').then(module => module.Assistant))
-const Damage = page(() => import('./provider-pages').then(module => module.Damage))
 const Depreciation = page(() => import('./provider-pages').then(module => module.Depreciation))
 const Records = page(() => import('./account').then(module => module.Records))
 const SettingsPage = page(() => import('./account').then(module => module.SettingsPage))
@@ -45,7 +44,7 @@ createRoot(document.getElementById('root')!).render(<StrictMode><ErrorBoundary><
     <Route index element={<Dashboard/>}/>
     <Route path="predict" element={<Predict/>}/><Route path="valuation/:id?" element={<ValuationPage/>}/>
     <Route path="deal" element={<DealPage/>}/><Route path="compare" element={<ComparePage/>}/><Route path="recommendations" element={<Recommendations/>}/>
-    <Route path="depreciation" element={<Depreciation/>}/><Route path="damage" element={<Damage/>}/><Route path="market" element={<MarketPage/>}/><Route path="assistant" element={<Assistant/>}/>
+    <Route path="depreciation" element={<Depreciation/>}/><Route path="market" element={<MarketPage/>}/><Route path="assistant" element={<Assistant/>}/>
     <Route path="models" element={<ModelsPage/>}/>
     <Route path="emi" element={<EMIPage/>}/><Route path="ownership" element={<OwnershipPage/>}/>
     <Route path="history" element={<Records key="history"/>}/><Route path="saved" element={<Records key="saved" saved/>}/><Route path="settings" element={<SettingsPage/>}/>

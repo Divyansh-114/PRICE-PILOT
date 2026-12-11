@@ -13,7 +13,7 @@ from .schemas import Schema, Text
 LOG = logging.getLogger(__name__)
 EVALUATION_ROOT = ROOT / 'ml_models' / 'evaluation'
 RESEARCH_REPORT = Path(__file__).with_name('assets') / 'colab-listing-evaluation.json'
-PROVIDERS = ('price', 'interval', 'damage', 'forecast')
+PROVIDERS = ('price', 'interval', 'forecast')
 SHA256 = r'^[a-f0-9]{64}$'
 
 

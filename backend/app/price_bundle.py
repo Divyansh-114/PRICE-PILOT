@@ -120,10 +120,6 @@ def create(settings):
 
 
 def default_intervals(price):
-    artifact = BUNDLE / 'calibration.json'
-    if isinstance(price, BundlePrice) and artifact.is_file():
-        try:
-            return BundleIntervals(price, read_metadata(artifact, IntervalFit))
-        except (ValueError, OSError):
-            return Unavailable('Calibration does not match the active price bundle.', 'error')
-    return Unavailable('Calibrated intervals require a reviewed calibration artifact.')
+    if isinstance(price, BundlePrice):
+        return Unavailable("Listing-price intervals failed the premium coverage review.")
+    return Unavailable("Calibrated intervals require independent evaluation of the active model.")

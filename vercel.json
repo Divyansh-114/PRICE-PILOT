@@ -8,8 +8,8 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 60,
-      "includeFiles": "{backend/**,original_ml/**,ml_models/damage/model.onnx,ml_models/damage/manifest.json,ml_models/uncertainty/calibration.json,ml_models/price/model.joblib,ml_models/price/manifest.json,ml_models/price/calibration.json,ml_models/evaluation/*.json}",
-      "excludeFiles": "{frontend/**,docs/**,scripts/**,backend/tests/**,**/__pycache__/**,**/*.pyc}"
+      "includeFiles": "{backend/**,original_ml/**,ml_models/uncertainty/calibration.json,ml_models/price/model.joblib,ml_models/price/manifest.json,ml_models/evaluation/*.json}",
+      "excludeFiles": "{frontend/**,docs/**,scripts/**,backend/tests/**,backend/app/future_damage.py,backend/app/onnx_damage.py,**/__pycache__/**,**/*.pyc}"
     }
   },
   "rewrites": [

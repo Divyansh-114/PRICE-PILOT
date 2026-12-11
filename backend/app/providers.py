@@ -1,18 +1,22 @@
+from __future__ import annotations
+
 import importlib
 import json
 import logging
 import math
 import re
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
 import httpx
 from fastapi import HTTPException
-from PIL import Image
 
 from .calculators import analyze_deal, emi, ownership
 from .schemas import (
-    Compare, DamageResult, Deal, EMI, ForecastRequest, ForecastResult, Interval, Ownership, Recommend, Vehicle,
+    Compare, DamageResult, Deal, EMI, ForecastRequest, ForecastResult, Interval, MarketFilter, Ownership, Recommend, Vehicle, VehicleDeal,
 )
+
+if TYPE_CHECKING:
+    from PIL import Image
 
 LOG = logging.getLogger(__name__)
 
@@ -196,7 +200,7 @@ def interval_results(adapter, vehicle, price):
         return []
 
 
-def assistant_tools(price, explanation_provider, recommendation, config, intervals=None, forecast=None):
+def assistant_tools(price, explanation_provider, recommendation, config, intervals=None, forecast=None, market=None):
     def valuation(vehicle):
         """Estimate a vehicle price with the active model and show available calibrated intervals."""
         engine = require(price)
@@ -221,8 +225,9 @@ def assistant_tools(price, explanation_provider, recommendation, config, interva
         ]}
 
     def deal(data):
-        """Compare a seller's asking price with a supplied application valuation."""
-        return analyze_deal(data, config.fair_percent, config.high_percent)
+        """Estimate the supplied car and compare its value with the seller's asking price."""
+        estimate = require(price).predict([data.vehicle])[0]
+        return analyze_deal(Deal(estimated_price=estimate, asking_price=data.asking_price), config.fair_percent, config.high_percent)
 
     def loan(data):
         """Calculate estimated monthly loan payments in INR."""
@@ -236,15 +241,22 @@ def assistant_tools(price, explanation_provider, recommendation, config, interva
         """Find historical vehicles matching budget and preferences."""
         return require(recommendation).recommend(data)
 
+    def market_overview(data):
+        """Summarize historical advertised listings by optional brand, fuel, transmission and seller."""
+        overview = require(market).overview(**data.model_dump())
+        return {key: overview[key] for key in ("type", "source", "version", "last_updated", "count", "average", "brands")}
+
     def resale(data):
-        """Simulate future resale prices using the active depreciation provider and supplied mileage."""
+        """Simulate a hypothetical age-and-mileage scenario with historical advertised prices."""
         return require(forecast).forecast(data).model_dump()
 
     tools = {
         "price_valuation": (Vehicle, valuation), "price_explanation": (Vehicle, explanation), "compare_cars": (Compare, compare),
-        "fair_deal": (Deal, deal), "loan_emi": (EMI, loan),
+        "fair_deal": (VehicleDeal, deal), "loan_emi": (EMI, loan),
         "ownership_cost": (Ownership, running_cost), "recommend_cars": (Recommend, recommend),
     }
     if forecast is not None and forecast.status()['state'] == 'available':
         tools['resale_scenario'] = (ForecastRequest, resale)
+    if market is not None and market.status()['state'] == 'available':
+        tools['historical_market'] = (MarketFilter, market_overview)
     return tools

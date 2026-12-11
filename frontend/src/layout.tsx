@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
-  ArrowLeftRight, ArrowUpRight, BarChart3, Bookmark, Calculator, Camera, CarFront, ChevronDown,
+  ArrowLeftRight, ArrowUpRight, BarChart3, Bookmark, Calculator, CarFront, ChevronDown,
   CircleHelp, CircleUserRound, Clock3, Command, Gauge, House, LogOut, Menu, MessageCircle,
   Moon, PanelLeftClose, Search, Scale, Sparkles, Sun, TrendingDown, Wallet, X,
 } from 'lucide-react'
@@ -18,7 +18,6 @@ export const nav = [
   {title:'Market insights', path:'/app/market', icon:BarChart3, group:'Intelligence'},
   {title:'Model intelligence', path:'/app/models', icon:Gauge, group:'Intelligence'},
   {title:'Depreciation', path:'/app/depreciation', icon:TrendingDown, group:'Intelligence'},
-  {title:'Damage detection', path:'/app/damage', icon:Camera, group:'Intelligence'},
   {title:'Buying assistant', path:'/app/assistant', icon:MessageCircle, group:'Intelligence'},
   {title:'EMI calculator', path:'/app/emi', icon:Calculator, group:'Calculators'},
   {title:'Ownership cost', path:'/app/ownership', icon:Wallet, group:'Calculators'},

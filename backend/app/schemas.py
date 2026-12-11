@@ -33,6 +33,18 @@ class Deal(Schema):
     asking_price: Money
 
 
+class VehicleDeal(Schema):
+    vehicle: Vehicle
+    asking_price: Money
+
+
+class MarketFilter(Schema):
+    brand: Text | None = None
+    fuel: Text | None = None
+    transmission: Text | None = None
+    seller: Text | None = None
+
+
 class EMI(Schema):
     vehicle_price: Money
     down_payment: Money

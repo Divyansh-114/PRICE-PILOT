@@ -8,7 +8,7 @@ PRICE-PILOT estimates used-car prices in INR with the original Random Forest and
 
 [Open PRICE-PILOT](https://price-pilot-2.vercel.app/) or [run a sample valuation](https://price-pilot-2.vercel.app/app/predict). The React app and FastAPI backend share the Vercel Hobby deployment. [API documentation](https://price-pilot-2.vercel.app/docs) · [Health](https://price-pilot-2.vercel.app/api/v1/health) · [Provider status](https://price-pilot-2.vercel.app/api/v1/models/status)
 
-Guest predictions, explanations and reports are available on the live demo. Persistent accounts and saved research require a configured Supabase Free project. See [deployment](docs/DEPLOYMENT.md) for the migration and environment setup.
+Guest valuation, explanations and PDF reports are available on the live demo. Registered users can save vehicles and review their prediction and comparison histories using Supabase Free PostgreSQL. See [deployment](docs/DEPLOYMENT.md) for the migration and environment setup.
 
 ## Start on Windows
 
@@ -58,3 +58,11 @@ For production browser tests, set `PILOT_E2E_URL` to the deployed origin. Set `P
 The public app supports guest valuations with the original Random Forest and Tree SHAP. Sign in to save vehicles, revisit predictions and use the Gemma 4 buying assistant. The age-and-mileage scenario reruns the original model on adjusted vehicle inputs. Forecasting changes in the future market requires dated sales data.
 
 Damage detection awaits a licensed, evaluated detector. Calibrated intervals and verified accuracy metrics await independent completed-sale data. The model integration guide links to both Colab workflows and specifies the required inputs. [Live app](https://price-pilot-2.vercel.app/app) · [Provider status](https://price-pilot-2.vercel.app/api/v1/models/status) · [Model integration guide](docs/ML_INTEGRATION_GUIDE.md)
+
+## Production model and research
+
+The active estimator is the original Random Forest `rf-974b04dbcc49`. It models archived CarDekho advertised prices in INR. Recent market trends and completed-sale prices require separately sourced dated data. The platform offers hypothetical age-and-mileage scenarios, historical market charts, rule-based recommendations, and a hosted Gemma assistant that calls validated application tools.
+
+A hosted Colab study compared ten regressors. The validation-selected research forest scored R² 0.910 and MAE ₹1,05,559 on 2,284 held-out listings. These internal results apply only to the candidate artifact. The candidate and its intervals remain research because of coverage gaps and the lack of independent validation. Vehicle damage detection is a [future extension](FUTURE_DAMAGE_DETECTION_INTEGRATION.md).
+
+[Model Intelligence and charts](https://price-pilot-2.vercel.app/app/models) · [Technical PDF](reports/PRICE_PILOT_COMPLETE_ML_REPORT.pdf) · [Curated metrics](reports/MODEL_METRICS.csv) · [Dataset quality and licensing](reports/DATASET_ANALYSIS_REPORT.md) · [Restore the project](RESTORE_PROJECT.md) · [Learning guide](docs/AI_ML_LEARNING_GUIDE.md) · [Release verification](FINAL_RELEASE_REPORT.md)

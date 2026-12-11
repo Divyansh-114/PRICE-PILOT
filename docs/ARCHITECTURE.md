@@ -9,7 +9,7 @@ flowchart LR
   E --> F[Notebook preprocessing]
   E --> G[Tree SHAP]
   C --> H[Historical market and recommendation adapters]
-  C --> I[Forecast, damage, interval and LLM adapters]
+  C --> I[Forecast, interval and LLM providers]
   C --> J[ReportLab PDF generator]
 ~~~
 
@@ -33,7 +33,7 @@ Open `/docs` or `/openapi.json` on the backend for full schemas. All application
 | Reports | POST `/reports` for a guest report; GET `/reports/{id}` for a private report |
 | Comparison | POST `/compare`; GET `/comparisons` |
 | Research | POST `/recommend`; GET `/market/overview`, `/market/trends` |
-| Future providers | POST `/depreciation/predict`, `/damage/detect`, `/chat`; GET `/chat/sessions`, `/chat/sessions/{id}` |
+| Scenarios and assistant | POST `/depreciation/predict`, `/chat`; GET `/chat/sessions`, `/chat/sessions/{id}` |
 | Calculators | POST `/calculators/emi`, `/calculators/ownership` |
 
 Guests can access the calculators, historical insights, public valuations and public reports. Private resources require the account cookie. Unavailable providers return HTTP 503 with a reason and leave the other tools usable. Validation failures use HTTP 422 with a message and, for schema errors, per-field details.

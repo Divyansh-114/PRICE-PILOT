@@ -18,7 +18,7 @@ class AgeMileageScenario:
             "state": price["state"],
             "version": self.version,
             "method": SCENARIO,
-            "message": price.get("message") or "Age and mileage scenario using historical sale records.",
+            "message": price.get("message") or "Age and mileage scenario using historical advertised prices.",
         }
 
     def forecast(self, request: ForecastRequest):

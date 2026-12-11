@@ -19,6 +19,8 @@ test('landing, dashboard, tool search and 404 are reachable', async ({page},info
   await page.getByRole('searchbox',{name:'Search tools'}).fill('EMI')
   await page.getByRole('searchbox',{name:'Search tools'}).press('Enter')
   await expect(page.getByRole('heading',{name:'EMI calculator',exact:true})).toBeVisible()
+  await page.goto('/app/damage')
+  await expect(page.getByRole('heading',{name:'Page not found'})).toBeVisible()
   await page.goto('/missing')
   await expect(page.getByRole('heading',{name:'Page not found'})).toBeVisible()
 })
@@ -48,9 +50,9 @@ test('EMI handles zero interest and validation', async ({page}) => {
   await expect(page.getByRole('alert')).toContainText('Down payment cannot exceed')
 })
 
-test('registration, logout, login and saved research survive a new session', async ({page, context}) => {
+test('registration, logout, login and saved research survive a new session', async ({page, context, playwright}) => {
   test.skip(guestOnly, 'Hosted account storage is disabled.')
-  const email = 'driver-'+randomUUID()+'@example.test'
+  const email = 'pilot-release-qa-'+randomUUID()+'@example.test'
   const password = randomUUID()+'-QA'
   await page.goto('/register')
   await page.getByLabel('Name',{exact:true}).fill('QA Driver')
@@ -61,7 +63,7 @@ test('registration, logout, login and saved research survive a new session', asy
   await page.getByRole('button',{name:'Predict price',exact:true}).click()
   await expect(page.getByRole('heading',{name:'Valuation report'})).toBeVisible()
   await expect(page.getByText('₹9,30,180',{exact:true})).toBeVisible()
-  await expect(page.getByText('Calibrated interval unavailable')).toBeVisible()
+  await expect(page.getByText('Prediction interval',{exact:true})).toHaveCount(0)
   await expect(page.getByText(/Tree SHAP baseline/)).toBeVisible({timeout:45_000})
   await page.getByRole('button',{name:'Save',exact:true}).click()
   await expect(page.getByText('Vehicle saved.',{exact:true})).toBeVisible()
@@ -99,6 +101,33 @@ test('registration, logout, login and saved research survive a new session', asy
   await expect(page.getByRole('table')).toContainText('₹9,30,180')
   await page.goto('/app/compare')
   await expect(page.getByRole('heading',{name:'Saved comparisons'})).toBeVisible()
+
+  await page.goto('/app/settings')
+  await page.getByRole('textbox',{name:'Name',exact:true}).fill('QA Driver Updated')
+  await page.getByRole('button',{name:'Save settings'}).click()
+  await expect(page.getByText('Settings saved.',{exact:true})).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('textbox',{name:'Name',exact:true})).toHaveValue('QA Driver Updated')
+
+  const own = await (await context.request.get('/api/v1/predictions/history')).json()
+  const predictionId = own[0].id
+  const second = await playwright.request.newContext({baseURL:new URL(page.url()).origin})
+  try {
+    expect((await second.post('/api/v1/auth/register',{data:{
+      name:'QA Driver',email:'pilot-release-qa-'+randomUUID()+'@example.test',password:randomUUID()+'-QA',
+    }})).status()).toBe(201)
+    for (const endpoint of ['/predictions/history','/vehicles/saved']) {
+      expect(await (await second.get('/api/v1'+endpoint)).json()).toEqual([])
+    }
+    expect((await second.get('/api/v1/predictions/'+predictionId)).status()).toBe(404)
+    expect((await second.get('/api/v1/reports/'+predictionId)).status()).toBe(404)
+    expect((await second.post('/api/v1/vehicles/save',{data:{prediction_id:predictionId}})).status()).toBe(404)
+    await second.post('/api/v1/auth/logout')
+  } finally {
+    await second.dispose()
+    await context.request.delete('/api/v1/vehicles/saved/'+predictionId)
+    await context.request.post('/api/v1/auth/logout')
+  }
 })
 
 test('real guest valuation, SHAP, PDF and model status', async ({page,request}) => {
@@ -133,6 +162,13 @@ test('real guest valuation, SHAP, PDF and model status', async ({page,request}) 
   await expect(page.getByText('Historical advertised prices')).toBeVisible()
   await expect(page.getByRole('heading', {name:'Colab price experiment'})).toBeVisible()
   await expect(page.getByRole('heading', {name:'Research interval coverage'})).toBeVisible()
+  await expect(page.getByRole('heading', {name:'Research candidate comparison'})).toBeVisible()
+  const technical = await Promise.all([
+    page.waitForEvent('download'), page.getByRole('link',{name:'Technical report'}).click(),
+  ])
+  expect((await readFile((await technical[0].path())!)).subarray(0,5).toString()).toBe('%PDF-')
+  await expect(page.getByRole('img',{name:'Tree SHAP summary for the research forest'})).toBeAttached()
+  await expect(page.getByText(/damage detection/i)).toHaveCount(0)
   const invalid = await request.post('/api/v1/predict',{data:{vehicle:{...prediction.vehicle,vehicle_age:-1}}})
   expect(invalid.status()).toBe(422)
   expect(await invalid.json()).toMatchObject({detail:'Check the submitted fields.'})
@@ -184,10 +220,10 @@ test('the deployed age and mileage scenario shows a chart and yearly results', a
 
 test('the deployed buying assistant gives guidance and runs a verified loan calculation', async ({page}) => {
   test.skip(!liveProviders||guestOnly, 'Run against a deployment with signed-in hosted chat enabled.')
-  test.setTimeout(120_000)
+  test.setTimeout(190_000)
   await page.goto('/register')
   await page.getByLabel('Name',{exact:true}).fill('QA Driver')
-  await page.getByLabel('Email',{exact:true}).fill('assistant-'+randomUUID()+'@example.test')
+  await page.getByLabel('Email',{exact:true}).fill('pilot-release-qa-'+randomUUID()+'@example.test')
   await page.getByLabel('Password',{exact:true}).fill(randomUUID()+'-QA')
   await page.getByRole('button',{name:'Create account'}).click()
   await expect(page).toHaveURL(/\/app$/)
@@ -212,6 +248,11 @@ test('the deployed buying assistant gives guidance and runs a verified loan calc
     results:expect.arrayContaining([expect.objectContaining({tool:'loan_emi',data:expect.objectContaining({ monthly:10000 })})]),
   })
   await expect(page.getByText('loan emi',{exact:true})).toBeVisible()
+  const market = await ask('Use the historical_market tool to show the archived advertised car price data for Hyundai, with brand Hyundai and no other filters.')
+  expect(market.results).toEqual(expect.arrayContaining([expect.objectContaining({
+    tool:'historical_market',data:expect.objectContaining({count:expect.any(Number),average:expect.any(Number)}),
+  })]))
+  await page.request.post('/api/v1/auth/logout')
 })
 
 test('API errors have a working retry action', async ({page}) => {
@@ -229,7 +270,7 @@ test('each primary route resolves to its own page', async ({page}) => {
     ['/login','Welcome back'], ['/register','Create your account'], ['/about','About PRICE-PILOT 2.0'],
     ['/privacy','Privacy'], ['/terms','Terms of use'], ['/app/deal','Fair deal analyzer'],
     ['/app/compare','Compare cars'], ['/app/recommendations','Car recommendations'],
-    ['/app/damage','Car damage detection'], ['/app/market','Market insights'],
+    ['/app/market','Market insights'],
     ['/app/assistant','AI buying assistant'], ['/app/ownership','Ownership cost calculator'],
     ['/app/history','Prediction history'], ['/app/saved','Saved vehicles'], ['/app/settings','Profile & settings'],
   ]) {

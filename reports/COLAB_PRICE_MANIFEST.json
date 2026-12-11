@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "version": "listings-a23c92b0587a",
+  "model_sha256": "a23c92b0587a8dbd90b3b17ae9ffbdb0e83e07ec919b0ecf59973e358af10a45",
+  "sklearn_version": "1.9.0",
+  "algorithm": "Random Forest",
+  "target": "advertised_price_inr",
+  "features": [
+    "model",
+    "vehicle_age",
+    "km_driven",
+    "mileage",
+    "engine",
+    "max_power",
+    "seats",
+    "seller_type",
+    "fuel_type",
+    "transmission_type"
+  ],
+  "reference": {
+    "model": "i20",
+    "seller_type": "Dealer",
+    "fuel_type": "Petrol",
+    "transmission_type": "Manual",
+    "vehicle_age": 6,
+    "km_driven": 50000,
+    "mileage": 19.5,
+    "engine": 1248.0,
+    "max_power": 88.5,
+    "seats": 5
+  }
+}

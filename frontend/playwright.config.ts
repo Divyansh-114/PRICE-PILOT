@@ -11,6 +11,7 @@ const apiOrigin = 'http://127.0.0.1:' + apiPort
 const webOrigin = 'http://127.0.0.1:' + webPort
 const localDatabase = resolve('../runtime/playwright-'+apiPort+'.sqlite3').replaceAll('\\', '/')
 const deployedUrl = process.env.PILOT_E2E_URL
+const viteScript = process.env.PILOT_E2E_BUILT === 'true' ? 'preview' : 'dev'
 
 export default defineConfig({
   testDir: './tests',
@@ -30,7 +31,7 @@ export default defineConfig({
       env: { PILOT_DATABASE_URL: 'sqlite:///'+localDatabase, PILOT_ENVIRONMENT:'local', PILOT_RATE_LIMIT_ENABLED:'false',
         PILOT_ORIGINS: JSON.stringify([webOrigin]) },
     },
-    { command: 'npm run dev -- --port ' + webPort + ' --strictPort', url:webOrigin, timeout:75_000, reuseExistingServer:false,
+    { command: 'npm run ' + viteScript + ' -- --host 127.0.0.1 --port ' + webPort + ' --strictPort', url:webOrigin, timeout:75_000, reuseExistingServer:false,
       env:{PILOT_VITE_PROXY_TARGET:apiOrigin} },
   ],
 })

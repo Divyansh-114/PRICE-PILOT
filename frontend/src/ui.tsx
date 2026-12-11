@@ -29,7 +29,7 @@ export function Empty({title, message, action}:{title:string; message:string; ac
   return <div className="empty"><span className="tool-icon"><Database size={20}/></span><h3>{title}</h3><p>{message}</p>{action}</div>
 }
 export function StatusPill({status}:{status?:Status}) {
-  const labels = {available:'Available', not_configured:'Awaiting provider', loading:'Loading',error:'Unavailable'}
+  const labels = {available:'Available', not_configured:'Awaiting provider', deferred:'Deferred', loading:'Loading',error:'Unavailable'}
   return <span role="status" className={'status '+(status?.state==='available'?'status-green':'status-muted')} title={status?.message || status?.version}><i aria-hidden="true"/>{status ? labels[status.state] : 'Checking'}</span>
 }
 export function Num({label,error,...input}: InputHTMLAttributes<HTMLInputElement> & {label:string;error?:string}) {
