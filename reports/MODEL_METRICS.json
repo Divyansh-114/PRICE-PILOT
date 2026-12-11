@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "status": "awaiting_colab_experiments",
+  "active_price_model": "rf-974b04dbcc49",
+  "published_evaluations": [],
+  "metric_rows": [],
+  "notes": [
+    "The CSV is a header-only reporting schema until Colab produces measured rows.",
+    "The original artifact lacks independent completed-sale evaluation.",
+    "Public model evaluation artifacts require a matching model version and checksum."
+  ]
+}

@@ -15,7 +15,8 @@ from .database import (
     ChatMessage, ChatSession, Comparison, DealAssessment, Prediction, Preference, SavedVehicle,
     Session, User, VehicleRecord, now,
 )
-from .providers import assistant_tools, require, verified_explanation
+from .providers import assistant_tools, interval_results, require, verified_explanation
+from .model_evaluation import model_intelligence
 from .reports import report
 from .security import COOKIE, HASHER, current_user, password_matches, set_session, token_hash
 
@@ -71,21 +72,15 @@ def valuation(request, data, explain=False):
     state = request.app.state
     price_model = require(state.price)
     price = validate(price_model.predict, [data.vehicle])[0]
-    interval = None
-    if state.interval.status()["state"] == "available":
-        try:
-            supplied = state.interval.interval(data.vehicle, price)
-            if supplied is not None:
-                interval = schemas.Interval.model_validate(supplied).model_dump()
-        except Exception:
-            LOG.exception("Calibrated prediction interval provider failed")
+    intervals = interval_results(state.interval, data.vehicle, price)
+    interval = intervals[0] if intervals else None
     config = state.config
     deal = None if data.asking_price is None else calculators.analyze_deal(
         schemas.Deal(estimated_price=price, asking_price=data.asking_price), config.fair_percent, config.high_percent)
     if deal and interval:
         deal["within_calibrated_interval"] = interval["lower"] <= data.asking_price <= interval["upper"]
     return {"vehicle": data.vehicle.model_dump(), "price": price, "model_version": price_model.version,
-            "created_at": now().isoformat(), "interval": interval,
+            "created_at": now().isoformat(), "interval": interval, "intervals": intervals,
             "explanation": verified_explanation(state.explanation, data.vehicle, price) if explain else None,
             "asking_price": data.asking_price, "deal": deal}
 
@@ -114,6 +109,11 @@ def model_telemetry(request: Request):
     state = request.app.state
     return {"original_price": state.original_price.monitor.snapshot(),
             "mlflow_tracking_configured": bool(state.config.mlflow_tracking_uri)}
+
+
+@router.get("/models/intelligence")
+def model_intelligence_route(request: Request):
+    return model_intelligence(request.app.state)
 
 
 @router.post("/auth/register", status_code=201)
@@ -328,7 +328,9 @@ def chat(data: schemas.ChatRequest, request: Request, db: DB):
     messages.append({"role": "user", "content": data.message})
     db.rollback()
     try:
-        answer = provider.answer(messages, assistant_tools(state.price, state.explanation, state.recommendation, state.config))
+        answer = provider.answer(messages, assistant_tools(
+            state.price, state.explanation, state.recommendation, state.config, state.interval, state.forecast,
+        ))
     except httpx.TimeoutException:
         LOG.warning("Assistant upstream request timed out")
         raise HTTPException(504, "The assistant took too long to respond. Try again in a moment.") from None

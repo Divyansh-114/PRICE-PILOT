@@ -1,0 +1,9 @@
+# Price prediction
+
+Production serves the checksum-verified archived Random Forest with Tree SHAP. Its derived preprocessing uses the original encoder, one-hot representation and scaler. The serving path sets the legacy CSV row index to zero. Its output estimates historical listing prices in INR. A new production model has yet to be selected.
+
+The candidate trains on the ten fields accepted by the current vehicle schema. The data audit drops the exported row ID and duplicated name columns, converts impossible inputs to missing, removes exact repeated feature-and-target rows and groups normalized feature fingerprints. Within each training fold, numeric medians and standardization are fitted on training rows, distance is log-transformed, and categories use most-frequent imputation and one-hot encoding. Out-of-vocabulary categories can map to a learned infrequent bin. Unknown physical vehicle IDs and age of the listings remain generalization limits.
+
+Three-way grouped cross-validation selects hyperparameters inside the training partition. A separate validation partition chooses the deployment candidate, and calibration and final test partitions remain separate. Evaluation charts include actual versus predicted prices, residuals, learning curves, group-level CV distributions, segment error, permutation importance and SHAP where supported. The serving candidate uses order-dependent sequential feature contributions relative to a training-derived reference. Their sum reconstructs the estimate.
+
+Independently sourced completed sales are required for transaction-price validation and a fair comparison against the original serialized forest. The independent notebook supports both artifacts, subject to compatible features, price units and vehicle eligibility. [External evaluation notebook](https://colab.research.google.com/github/Divyansh-114/PRICE-PILOT/blob/main/notebooks/price_interval_calibration.ipynb)

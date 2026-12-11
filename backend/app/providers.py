@@ -184,11 +184,27 @@ class OpenAICompatible:
         raise RuntimeError("Chat provider exceeded the service call limit")
 
 
-def assistant_tools(price, explanation_provider, recommendation, config):
+def interval_results(adapter, vehicle, price):
+    if adapter.status()["state"] != "available":
+        return []
+    try:
+        multi_interval = getattr(adapter, 'intervals', None)
+        values = multi_interval(vehicle, price) if multi_interval else [adapter.interval(vehicle, price)]
+        return [Interval.model_validate(value).model_dump() for value in values if value is not None]
+    except Exception:
+        LOG.exception('Calibrated prediction interval provider failed')
+        return []
+
+
+def assistant_tools(price, explanation_provider, recommendation, config, intervals=None, forecast=None):
     def valuation(vehicle):
-        """Value a vehicle using the deployed Random Forest and required vehicle specifications."""
+        """Estimate a vehicle price with the active model and show available calibrated intervals."""
         engine = require(price)
-        return {"model": vehicle.model, "price": engine.predict([vehicle])[0], "version": engine.version}
+        estimate = engine.predict([vehicle])[0]
+        result = {"model": vehicle.model, "price": estimate, "version": engine.version}
+        if intervals is not None:
+            result['intervals'] = interval_results(intervals, vehicle, estimate)
+        return result
 
     def explanation(vehicle):
         """Explain a valuation with verified individual feature contributions when available."""
@@ -220,8 +236,15 @@ def assistant_tools(price, explanation_provider, recommendation, config):
         """Find historical vehicles matching budget and preferences."""
         return require(recommendation).recommend(data)
 
-    return {
+    def resale(data):
+        """Simulate future resale prices using the active depreciation provider and supplied mileage."""
+        return require(forecast).forecast(data).model_dump()
+
+    tools = {
         "price_valuation": (Vehicle, valuation), "price_explanation": (Vehicle, explanation), "compare_cars": (Compare, compare),
         "fair_deal": (Deal, deal), "loan_emi": (EMI, loan),
         "ownership_cost": (Ownership, running_cost), "recommend_cars": (Recommend, recommend),
     }
+    if forecast is not None and forecast.status()['state'] == 'available':
+        tools['resale_scenario'] = (ForecastRequest, resale)
+    return tools

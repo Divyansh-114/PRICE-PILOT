@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     high_percent: float = 18.0
     dataset_updated: str | None = None
     price_adapter: str = ""
+    price_model_sha256: str = ""
     explanation_adapter: str = ""
     forecast_adapter: str = ""
     damage_adapter: str = ""

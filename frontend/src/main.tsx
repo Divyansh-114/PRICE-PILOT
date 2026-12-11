@@ -17,6 +17,7 @@ const ComparePage = page(() => import('./tools').then(module => module.ComparePa
 const DealPage = page(() => import('./tools').then(module => module.DealPage))
 const EMIPage = page(() => import('./tools').then(module => module.EMIPage))
 const MarketPage = page(() => import('./tools').then(module => module.MarketPage))
+const ModelsPage = page(() => import('./models').then(module => module.ModelsPage))
 const OwnershipPage = page(() => import('./tools').then(module => module.OwnershipPage))
 const Recommendations = page(() => import('./tools').then(module => module.Recommendations))
 const Assistant = page(() => import('./provider-pages').then(module => module.Assistant))
@@ -45,6 +46,7 @@ createRoot(document.getElementById('root')!).render(<StrictMode><ErrorBoundary><
     <Route path="predict" element={<Predict/>}/><Route path="valuation/:id?" element={<ValuationPage/>}/>
     <Route path="deal" element={<DealPage/>}/><Route path="compare" element={<ComparePage/>}/><Route path="recommendations" element={<Recommendations/>}/>
     <Route path="depreciation" element={<Depreciation/>}/><Route path="damage" element={<Damage/>}/><Route path="market" element={<MarketPage/>}/><Route path="assistant" element={<Assistant/>}/>
+    <Route path="models" element={<ModelsPage/>}/>
     <Route path="emi" element={<EMIPage/>}/><Route path="ownership" element={<OwnershipPage/>}/>
     <Route path="history" element={<Records key="history"/>}/><Route path="saved" element={<Records key="saved" saved/>}/><Route path="settings" element={<SettingsPage/>}/>
   </Route>

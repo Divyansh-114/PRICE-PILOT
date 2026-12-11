@@ -69,10 +69,11 @@ export type Deal = {
   fair_threshold: number; high_threshold: number; negotiation: number[]; within_calibrated_interval?: boolean
 }
 export type Explanation = { method: string; baseline: number; factors: Point[] }
+export type PriceInterval = { lower: number; upper: number; coverage: number; model_version: string }
 export type Valuation = {
   id: number | null; vehicle: Vehicle; price: number; created_at: string; model_version: string;
   explanation: Explanation | null; asking_price: number | null; deal: Deal | null;
-  interval: { lower: number; upper: number; coverage: number; model_version: string } | null;
+  interval: PriceInterval | null; intervals?: PriceInterval[];
 }
 export type CompareRow = { vehicle: Vehicle; price: number; ownership: OwnershipResult | null }
 export type OwnershipResult = { total: number; annual: number; monthly: number; expenses: Record<string, number> }

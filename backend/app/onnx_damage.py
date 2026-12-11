@@ -34,7 +34,8 @@ class OnnxDamage:
 
     def status(self):
         message = "The configured damage model could not be loaded." if self._failed else "Configured local ONNX detector"
-        return {"state": "error" if self._failed else "available", "version": self.manifest.version, "message": message}
+        return {"state": "error" if self._failed else "available", "version": self.manifest.version,
+                "checksum": self.manifest.sha256, "message": message}
 
     def _get_session(self):
         with self._lock:

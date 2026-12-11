@@ -1,3 +1,4 @@
 # The model adapter verifies the exact training data and model bytes.
 original_ml/cardekho_imputated.csv -text
 original_ml/random_forest_model.pkl.gz binary
+reports/*.pdf binary

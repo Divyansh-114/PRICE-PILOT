@@ -58,10 +58,13 @@ def report(result):
     label(56, 661, vehicle["model"], 20)
     label(56, 642, f"{vehicle['fuel_type']}  /  {vehicle['transmission_type']}  /  {vehicle['vehicle_age']} years", 10, MUTED)
     label(56, 600, money(result["price"]), 27, VIOLET)
-    interval = result.get("interval")
-    range_text = f"{money(interval['lower'])} to {money(interval['upper'])}" if interval else "Calibrated interval unavailable"
+    intervals = result.get("intervals") or ([result["interval"]] if result.get("interval") else [])
     label(310, 626, "Prediction interval", 10, MUTED)
-    label(310, 608, range_text, 11)
+    if not intervals:
+        label(310, 608, "Calibrated interval unavailable", 10)
+    for index, interval in enumerate(intervals[:2]):
+        label(310, 609 - index * 15,
+              f"{interval['coverage']:.0%}: {money(interval['lower'])} to {money(interval['upper'])}", 9)
 
     label(40, 555, "Submitted specifications", 16)
     units = {"vehicle_age": " years", "km_driven": " km", "engine": " cc", "max_power": " bhp"}
@@ -79,7 +82,7 @@ def report(result):
     explanation = result.get("explanation")
     label(40, 398, "Valuation factors", 16)
     if explanation:
-        label(40, 378, f"Tree SHAP baseline  {money(explanation['baseline'])}", 10, MUTED)
+        label(40, 378, f"{explanation['method']} baseline  {money(explanation['baseline'])}", 10, MUTED)
         factors = explanation["factors"][:8]
         maximum = max(abs(item["value"]) for item in factors) or 1
         for index, factor in enumerate(factors):

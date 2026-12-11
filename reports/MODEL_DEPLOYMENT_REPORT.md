@@ -1,0 +1,20 @@
+# Deployment and Colab handoff
+
+## Run in free Google Colab
+
+1. Open the [price experiment](https://colab.research.google.com/github/Divyansh-114/PRICE-PILOT/blob/main/notebooks/price_model_experiment.ipynb), connect a hosted CPU runtime and run all cells. The notebook clones the licensed snapshot and exports a ZIP with diagnostics, metrics and candidate artifacts. Optional Drive storage preserves completed model checkpoints.
+2. Request the [CC0 car damage archive from the publisher](https://humansintheloop.org/resources/datasets/car-parts-and-car-damages-dataset/) and prepare authorized intact examples. Place the COCO archive in Colab or Drive. Open the [damage notebook](https://colab.research.google.com/github/Divyansh-114/PRICE-PILOT/blob/main/notebooks/damage_detection_training.ipynb), connect a hosted GPU runtime, set version and dataset ID, and run all. Download the evaluated bundle from the last cell.
+3. If authorized completed-sale records become available, use the [independent calibration and comparison notebook](https://colab.research.google.com/github/Divyansh-114/PRICE-PILOT/blob/main/notebooks/price_interval_calibration.ipynb). Keep source records private. Send the aggregate outputs and reviewed model artifacts for integration.
+
+This Windows session has no authorized Colab runtime. The official Colab CLI currently supports Linux and macOS. Google's browser-to-agent MCP bridge also exists and requires a local client supporting tool-list notifications and user approval in a Colab session. Browser Run All provides a free path with no credential transfer. [Colab CLI support](https://github.com/googlecolab/google-colab-cli) · [Google Colab MCP](https://github.com/googlecolab/colab-mcp) · [Colab free runtime FAQ](https://research.google.com/colaboratory/faq.html)
+
+## Review and preview
+
+- Archive reviewed model bytes privately. Keep the generated checksums, data provenance, train configuration, library versions, evaluation and any license notices with the bundle. Raw sales, damage photos and weights are ignored by Git by default.
+- Stage a price candidate with `PILOT_PRICE_ADAPTER=backend.app.price_bundle:create` and an independently reviewed `PILOT_PRICE_MODEL_SHA256`. Supply `ml_models/price/model.joblib`, `manifest.json`, and `calibration.json`. The adapter checks the digest and serving schema before loading the trusted bundle. It requires sklearn 1.9.0 and a maximum 32 MiB model. Keep the original forest assets in the deploy bundle.
+- Place approved dashboard reports in `ml_models/evaluation/price.json`, `interval.json`, `damage.json` or `forecast.json`. The API verifies the active version and digest and accepts only schema-bound aggregate values. A report match validates association, so provenance and statistical review still happen before copying the report.
+- Stage approved damage assets at `ml_models/damage/model.onnx` and `manifest.json`, enable `PILOT_DAMAGE_ADAPTER=backend.app.onnx_damage:create` and add the validated CPU ONNX Runtime version to the deployment environment. Publish the exported `dashboard_evaluation.json` as the reviewed `damage.json` only after approval. Vercel's function request payload limit still applies.
+- Verify model compatibility, failures for unsupported inputs, end-to-end browser behavior, database persistence and cold and warm latency. The current experimental listing cohort excludes electric vehicles; a full model promotion requires an explicit fallback or validated EV support. Benchmark on Vercel itself. [Vercel limits](https://vercel.com/docs/functions/limitations)
+- Roll back by promoting the prior verified Vercel deployment or clearing the price adapter and redeploying the original code path. The current production forest is available as the fallback.
+
+The application changes expose a **Model intelligence** page and a `/api/v1/models/intelligence` endpoint. Account and pricing capabilities still use the deployed providers. Detector interpretation in the assistant can be integrated after treating fresh photo results as trusted application output.

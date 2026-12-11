@@ -16,6 +16,7 @@ from .forecast import AgeMileageScenario
 from .gemma import GEMMA_API_URL, HOSTED_MODELS, GemmaChat
 from .market import HistoricalMarket, RulesRecommender
 from .pricing import PriceProvider
+from .price_bundle import BundlePrice, default_intervals
 from .providers import OpenAICompatible, TreeExplanation, Unavailable, provider
 from .security import RateLimiter
 
@@ -64,7 +65,12 @@ def create_app(config: Settings | None = None):
             state.original_price = PriceProvider(config.assets_dir)
             state.original_price.load()
             state.price = provider(config.price_adapter, config, state.original_price)
-            default_explanation = TreeExplanation(state.original_price) if not config.price_adapter else Unavailable("An explanation provider is required for the configured price model.")
+            if isinstance(state.price, BundlePrice):
+                default_explanation = state.price
+            elif config.price_adapter:
+                default_explanation = Unavailable("An explanation provider is required for the configured price model.")
+            else:
+                default_explanation = TreeExplanation(state.original_price)
             state.explanation = provider(config.explanation_adapter, config, default_explanation)
             data = state.original_price.data
             unavailable_data = Unavailable("The historical dataset is unavailable.", "error")
@@ -75,7 +81,7 @@ def create_app(config: Settings | None = None):
                 else provider(config.forecast_adapter, config, Unavailable("Depreciation forecasting model is not integrated yet."))
             )
             state.damage = provider(config.damage_adapter, config, Unavailable("Damage detection needs a licensed and validated detector bundle."))
-            state.interval = provider(config.interval_adapter, config, Unavailable("Calibrated intervals need independent completed-sale data and a validated calibration artifact."))
+            state.interval = provider(config.interval_adapter, config, default_intervals(state.price))
             chat = Unavailable("The AI assistant is unavailable until a language model provider is configured.")
             if all((config.llm_url, config.llm_key, config.llm_model)):
                 if config.llm_url.rstrip("/") == GEMMA_API_URL:

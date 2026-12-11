@@ -50,6 +50,8 @@ For production browser tests, set `PILOT_E2E_URL` to the deployed origin. Set `P
 - [Module availability](docs/MODULE_STATUS.md)
 - [Local and hosted deployment](docs/DEPLOYMENT.md)
 - [Verification report](docs/TEST_REPORT.md)
+- [Machine learning experiments and Colab instructions](reports/PRICE_PILOT_COMPLETE_ML_REPORT.md)
+- [Model Intelligence dashboard](https://price-pilot-2.vercel.app/app/models)
 
 ## Model availability
 

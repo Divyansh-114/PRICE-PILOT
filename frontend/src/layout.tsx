@@ -16,6 +16,7 @@ export const nav = [
   {title:'Compare cars', path:'/app/compare', icon:ArrowLeftRight, group:'Vehicle tools'},
   {title:'Recommendations', path:'/app/recommendations', icon:Sparkles, group:'Vehicle tools'},
   {title:'Market insights', path:'/app/market', icon:BarChart3, group:'Intelligence'},
+  {title:'Model intelligence', path:'/app/models', icon:Gauge, group:'Intelligence'},
   {title:'Depreciation', path:'/app/depreciation', icon:TrendingDown, group:'Intelligence'},
   {title:'Damage detection', path:'/app/damage', icon:Camera, group:'Intelligence'},
   {title:'Buying assistant', path:'/app/assistant', icon:MessageCircle, group:'Intelligence'},

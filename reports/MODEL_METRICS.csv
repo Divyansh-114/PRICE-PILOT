@@ -1,0 +1,1 @@
+model,split,r2,mae_inr,mse_inr_squared,rmse_inr,median_ae_inr,mape_pct,smape_pct,cv_mae_mean_inr,cv_mae_std_inr,fit_seconds,latency_p95_ms,artifact_bytes,process_rss_mib
