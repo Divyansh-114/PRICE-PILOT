@@ -30,11 +30,11 @@ Validation-selected forest R² was 0.9096, RMSE INR 258,161 and median AE INR 54
 
 ## Security and operations
 
-The review covers request sizes, strict write origins, cookie settings, Argon2id, user-scoped account queries, RLS migrations, database connection handling, and assistant schema validation. A targeted history scan found no matches for the seven common credential patterns checked. npm and Python advisory audits reported zero known vulnerabilities in the scanned frontend and Python installation. Rate limits are per worker and hosted LLM failures remain possible. The database URL and provider key are sensitive backend variables.
+The review covers request sizes, strict write origins, cookie settings, Argon2id, user-scoped account queries, RLS migrations, database connection handling, and assistant schema validation. A targeted history scan found no matches for the seven common credential patterns checked. npm and Python advisory audits reported zero known vulnerabilities in the scanned frontend and Python installation. Rate limits are per worker and hosted LLM failures remain possible. The Vercel staging build reported 146.64 MiB of uploaded deployment assets and an 87.52 MB Python function. These packaging figures are separate from function execution memory. In a clean isolated local process, the active model startup took 3.0 seconds, request median was 83 ms for prediction and 459 ms for an explanation after lazy initialization. Observed peak process memory was 481 MiB including SHAP. The platform memory high-water mark and a measured provider cold start are unavailable. The database URL and provider key are sensitive backend variables.
 
 ## Release checkpoints
 
-Staged and public production verification results will be recorded after those checks run. A local build or successful archive load cannot establish a live result. [Deployment runbook](docs/DEPLOYMENT.md)
+The first candidate passed staging checks for database health, the active model checksum, model status, sample valuation, Tree SHAP, valuation PDF, zero-interest EMI, invalid loan inputs, historical market charts and the retired damage route. A narrow-screen overflow in Model Intelligence required a follow-up candidate. The backend, frontend, and browser CI passed for the initial branch. Publication gates include that responsive fix plus the final public suite. [Deployment runbook](docs/DEPLOYMENT.md)
 
 ## Handoff
 

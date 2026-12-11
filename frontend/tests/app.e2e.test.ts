@@ -38,6 +38,11 @@ test('mobile navigation and tablet valuation layout fit the viewport', async ({p
   await page.goto('/app/predict')
   await expect(page.getByRole('button',{name:'Run sample prediction'})).toBeVisible()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(768)
+  await page.setViewportSize({width:320,height:780})
+  await page.goto('/app/models')
+  await expect(page.getByRole('heading',{name:'Research candidate comparison'})).toBeVisible()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+
 })
 
 test('EMI handles zero interest and validation', async ({page}) => {
