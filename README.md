@@ -30,7 +30,7 @@ From PowerShell in `D:\CAR_MODEL`, use the environment prepared for this project
 
 Open [PRICE-PILOT locally](http://127.0.0.1:5173) or the [dashboard](http://127.0.0.1:5173/app). FastAPI provides [Swagger UI](http://127.0.0.1:8000/docs) and [OpenAPI JSON](http://127.0.0.1:8000/openapi.json). Press Ctrl+C in the terminal to stop both local services.
 
-On a fresh checkout, install Python 3.12 and Node.js 22, then run `.\scripts\Start-PricePilot.ps1 -Install`. The clone includes the compressed trained model and its training CSV under `original_ml/`. The backend loads them automatically. Python dependencies go into `.venv-price-pilot`, and Node dependencies go into `frontend/node_modules`.
+On Windows, install Python 3.11 and Node.js 22, then run `.\scripts\Start-PricePilot.ps1 -Install`. For a setup matching Vercel’s Python 3.12 runtime, follow [the fresh-clone instructions](RESTORE_PROJECT.md). The clone includes the compressed trained model and its training CSV under `original_ml/`. The backend loads them automatically. Python dependencies go into `.venv-price-pilot`, and Node dependencies go into `frontend/node_modules`.
 
 Local startup defaults to SQLite in `runtime/`. Set a PostgreSQL connection string in the root `.env` to run the app against PostgreSQL. Docker Compose includes PostgreSQL and exposes the app at [port 8080](http://127.0.0.1:8080).
 

@@ -41,13 +41,24 @@ The review covers request sizes, strict write origins, cookie settings, Argon2id
 | Local browser | Eight passed. Two skip locally and exercise the hosted assistant and depreciation during production tests. |
 | Protected preview | Database health, original-model checksum, real ₹9,30,180 guest sample, Tree SHAP, PDF, zero-interest EMI, input error, historical charts and removal of the old route. The corrected preview fit widths of 320px, 768px and 1280px. |
 | Public production browser | All ten scenarios passed across the initial run and targeted reruns. Eight passed initially. One duplicate-text selector was corrected and rerun. The hosted assistant market call initially timed out, then its targeted test passed with guidance, EMI and market output. |
+| Live assistant tools | All nine passed across browser and supplemental API checks. Hosted Gemma returned actual tool results for valuation, Tree SHAP, fair deal, comparison, recommendations, age-and-mileage scenario, EMI, ownership cost and historical market data. One upstream 502 on ownership succeeded on retry. |
 | Public isolation | A second account could neither read the first account's prediction or PDF nor save the first account's prediction. History, saved vehicles and comparisons persisted across login sessions; profile changes persisted after reload. Cookies were HTTP-only, Secure and SameSite Lax. |
 | Independent HTTP smoke | Health, status and intelligence succeeded. Both model checksums matched. An unauthorized origin write returned 403. The technical PDF returned 200 and 2,797,827 bytes. |
 | Cloud response timing | Three public sample prediction requests took 455–498 ms. Two explanation requests took 790–887 ms. These are network round trips and have no isolated cold-start claim. |
 | Security and dependency checks | Targeted secret patterns matched zero paths in the inspected Git history. npm and pip advisory checks reported zero known vulnerabilities. The production session and record isolation behaviors passed. |
 | Restoration | Separate source and private asset clones installed pinned tools, verified both forests and the original notebook checksums, passed tests and built without retraining. The encrypted production-data restore remains outstanding. |
 
-[Passing release CI](https://github.com/Divyansh-114/PRICE-PILOT/actions/runs/48860534554) · [Deployment runbook](docs/DEPLOYMENT.md)
+[Passing candidate CI](https://github.com/Divyansh-114/PRICE-PILOT/actions/runs/48860534554) · [Passing publication CI](https://github.com/Divyansh-114/PRICE-PILOT/actions/runs/48863161617) · [Deployment runbook](docs/DEPLOYMENT.md)
+
+## Portfolio and résumé
+
+Completed and verified. The portfolio case study uses four genuine production captures, includes the live demo, architecture, Colab notebook and technical report, and attributes the held-out results to the research candidate. The deployed portfolio passed desktop and mobile navigation, seven project case routes, image loading and project-link checks. The résumé passed visual review, selectable-text and link validation, and a checksum match on its public one-page A4 download.
+
+Portfolio commit `04b64ec66869cfc021506377cb15743903bc51bb` was promoted as `dpl_DmowdAWHiFvc9MNuwiJEhpBCkXpx`. The prior verified rollback is `dpl_5cYtV29npXd9Qvtp65HgfvVnuTG2`. Both projects use Vercel Hobby and the application uses the existing Supabase Free database. No paid service was activated. [Live case study](https://divyansh-saini-portfolio.vercel.app/projects/price-pilot) · [Download résumé](https://divyansh-saini-portfolio.vercel.app/resume/Divyansh_Saini_Resume.pdf)
+
+## Remaining operator action
+
+The owner needs to export the production Supabase data, encrypt it, and test restoring it into an isolated database. The project source, original model and research artifacts have already passed a fresh-clone recovery. Some synthetic QA accounts and histories remain in production. Review only the disposable test records during authorized database maintenance. Keep the local project until the production-data restore has passed. [Recovery steps](RESTORE_PROJECT.md) · [Supabase Free backup guidance](https://supabase.com/docs/guides/platform/backups)
 
 ## Handoff
 
